@@ -1,0 +1,373 @@
+# Chinese (Simplified) translation for luci-app-crossdesk-server
+#
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Checking…"
+msgstr "检测中…"
+
+msgid "Open web dashboard"
+msgstr "打开管理后台"
+
+msgid "Service status"
+msgstr "服务状态"
+
+msgid "State"
+msgstr "状态"
+
+msgid "PID"
+msgstr "进程号"
+
+msgid "Signaling port"
+msgstr "信令端口"
+
+msgid "TLS certificate"
+msgstr "TLS 证书"
+
+msgid "Version"
+msgstr "版本"
+
+msgid "Online devices"
+msgstr "在线设备"
+
+msgid "Desktop"
+msgstr "电脑端"
+
+msgid "Mobile"
+msgstr "移动端"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "Active sessions"
+msgstr "活动会话"
+
+msgid "Online duration"
+msgstr "在线时长"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Show log"
+msgstr "查看日志"
+
+msgid "Download root certificate"
+msgstr "下载根证书"
+
+msgid "Regenerate certificate"
+msgstr "重新生成证书"
+
+msgid "CrossDesk Server"
+msgstr "CrossDesk 服务端"
+
+msgid "Device registration, presence, WebRTC signaling and short lived TURN credentials for CrossDesk clients. The integrated web dashboard is served at https://ADDRESS:PORT/admin once an administrator account is configured."
+msgstr "为 CrossDesk 客户端提供设备注册、在线状态、WebRTC 信令与临时 TURN 凭据。配置管理员账号后，可在 https://地址:端口/admin 打开内置管理后台。"
+
+msgid "General"
+msgstr "常规"
+
+msgid "Start on boot"
+msgstr "开机自启"
+
+msgid "Start CrossDesk Server automatically on boot. The service can always be started manually with the buttons above."
+msgstr "开机时自动启动 CrossDesk 服务端。仍可用页面上方的按钮手动启动服务。"
+
+msgid "WSS signaling, the HTTPS status endpoint and the web dashboard share this TCP port."
+msgstr "WSS 信令、HTTPS 状态接口与管理后台共用此 TCP 端口。"
+
+msgid "Public address"
+msgstr "公网地址"
+
+msgid "IP address or domain that clients use to reach this server. Used for TURN advertisement and the generated certificate. Leave empty to detect the WAN address at startup."
+msgstr "客户端访问本服务器使用的 IP 或域名，用于下发 TURN 地址和生成证书。留空则在启动时自动检测 WAN 地址。"
+
+msgid "Local address"
+msgstr "内网地址"
+
+msgid "Optional address of the interface coturn should bind for relay. Added to the certificate subject alternative names."
+msgstr "可选，coturn 用于中继绑定的本机地址，会加入证书的备用名称。"
+
+msgid "TURN relay"
+msgstr "TURN 中继"
+
+msgid "Public TURN host"
+msgstr "TURN 公网主机"
+
+msgid "Address advertised to clients for TURN. Empty uses the public address."
+msgstr "向客户端公布的 TURN 地址，留空则使用公网地址。"
+
+msgid "TURN port"
+msgstr "TURN 端口"
+
+msgid "Relay port range start"
+msgstr "中继端口范围起点"
+
+msgid "Relay port range end"
+msgstr "中继端口范围终点"
+
+msgid "TURN shared secret"
+msgstr "TURN 共享密钥"
+
+msgid "Must match the coturn static-auth-secret. A random value is filled in automatically when the field is empty."
+msgstr "必须与 coturn 的 static-auth-secret 一致。留空时会自动填入随机值。"
+
+msgid "Secret"
+msgstr "密钥"
+
+msgid "Generate new secret"
+msgstr "生成新密钥"
+
+msgid "Copy secret"
+msgstr "复制密钥"
+
+msgid "Stored in /etc/config/crossdesk-server. Copy it to the coturn static-auth-secret before enabling the relay."
+msgstr "保存在 /etc/config/crossdesk-server，启用中继前需要同步到 coturn 的 static-auth-secret。"
+
+msgid "Secret field not found, reload the page."
+msgstr "未找到密钥输入框，请刷新页面。"
+
+msgid "New TURN secret generated. Save the configuration and update coturn."
+msgstr "已生成新的 TURN 密钥，请保存配置并同步到 coturn。"
+
+msgid "The TURN secret is empty, generate one first."
+msgstr "TURN 密钥为空，请先生成。"
+
+msgid "Secret copied to the clipboard."
+msgstr "已复制到剪贴板。"
+
+msgid "Copy failed, select the field manually."
+msgstr "复制失败，请手动选中复制。"
+
+msgid "TURN public IP"
+msgstr "TURN 公网 IP"
+
+msgid "Public IP used by coturn for the relay. Only IPs are accepted; leave empty to derive it from the public address above."
+msgstr "coturn 中继使用的公网 IP，只接受 IP；留空则从上面的公网地址推导。"
+
+msgid "coturn"
+msgstr "coturn"
+
+msgid "Configure and enable coturn"
+msgstr "配置并启用 coturn"
+
+msgid "Restart coturn"
+msgstr "重启 coturn"
+
+msgid "Writes the TURN settings above into /etc/turnserver.conf, enables the service at boot and starts it. Requires the coturn package."
+msgstr "将上面的 TURN 设置写入 /etc/turnserver.conf，设为开机自启并启动服务。需要先安装 coturn 包。"
+
+msgid "coturn is not installed"
+msgstr "未安装 coturn"
+
+msgid "coturn is running on port %s"
+msgstr "coturn 正在运行（端口 %s）"
+
+msgid "coturn is installed but not running"
+msgstr "coturn 已安装但未运行"
+
+msgid "coturn setup"
+msgstr "coturn 配置"
+
+msgid "coturn restarted."
+msgstr "coturn 已重启。"
+
+msgid "coturn restart failed: %s"
+msgstr "重启 coturn 失败：%s"
+
+msgid "TURN credential lifetime"
+msgstr "TURN 凭据有效期"
+
+msgid "Lifetime in seconds of the credentials handed to clients."
+msgstr "下发给客户端的临时凭据有效期，单位为秒。"
+
+msgid "Custom ICE servers"
+msgstr "自定义 ICE 节点"
+
+msgid "Optional JSON array replacing the generated STUN/TURN list. Leave empty to advertise the defaults built from the settings above."
+msgstr "可选，用 JSON 数组替代自动生成的 STUN/TURN 列表。留空则使用上方设置生成的默认列表。"
+
+msgid "Expected a JSON array"
+msgstr "应为 JSON 数组"
+
+msgid "Invalid JSON"
+msgstr "JSON 格式无效"
+
+msgid "Web dashboard"
+msgstr "管理后台"
+
+msgid "Administrator"
+msgstr "管理员账号"
+
+msgid "Leave empty to disable the web dashboard."
+msgstr "留空则关闭管理后台。"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Stored in /etc/config/crossdesk-server. Changing it takes effect after a restart."
+msgstr "保存在 /etc/config/crossdesk-server，修改后需重启服务生效。"
+
+msgid "Storage and logs"
+msgstr "存储与日志"
+
+msgid "Data directory"
+msgstr "数据目录"
+
+msgid "Persistent directory for the database and certificates. Point it to external storage when flash space or wear is a concern."
+msgstr "保存数据库与证书的持久化目录。如担心闪存空间或寿命，可指向外置存储。"
+
+msgid "Log directory"
+msgstr "日志目录"
+
+msgid "Leave empty to keep the upstream default /var/log/crossdesk on tmpfs, or point it to persistent storage."
+msgstr "留空则沿用上游默认的 /var/log/crossdesk（位于 tmpfs），也可指向持久化存储。"
+
+msgid "Generate certificate"
+msgstr "生成证书"
+
+msgid "Create a self-signed root CA and server certificate on start when none exist."
+msgstr "启动时若证书不存在，则自动生成自签名根证书与服务端证书。"
+
+msgid "Log retention"
+msgstr "日志保留天数"
+
+msgid "Offline device retention"
+msgstr "离线设备保留天数"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Maximum connections"
+msgstr "最大连接数"
+
+msgid "Maximum concurrent handshakes"
+msgstr "最大并发握手数"
+
+msgid "Authentication workers"
+msgstr "认证工作线程数"
+
+msgid "File descriptor limit"
+msgstr "文件描述符上限"
+
+msgid "Raised with prlimit by procd. The effective limit is capped by the kernel."
+msgstr "由 procd 通过 prlimit 提升，实际上限仍受内核限制。"
+
+msgid "Open firewall ports"
+msgstr "开放防火墙端口"
+
+msgid "Create WAN ACCEPT rules for the signaling port, the TURN port and the relay range. Disable when the ports are exposed differently."
+msgstr "为信令端口、TURN 端口和中继端口范围创建 WAN 放行规则。若通过其他方式暴露端口请关闭。"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Running"
+msgstr "运行中"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Present"
+msgstr "存在"
+
+msgid "Missing"
+msgstr "缺失"
+
+msgid "Failed to %s the service: %s"
+msgstr "%s失败：%s"
+
+msgid "%s completed."
+msgstr "%s已完成。"
+
+msgid "(no output)"
+msgstr "（无输出）"
+
+msgid "CrossDesk Server log"
+msgstr "CrossDesk 服务端日志"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Root certificate not available yet, start the service first."
+msgstr "根证书尚不可用，请先启动服务。"
+
+msgid "A new root CA and server certificate will be created and the service is restarted. Every client has to trust the new root certificate afterwards, existing connections are dropped."
+msgstr "将重新生成根证书与服务端证书并重启服务。之后所有客户端都需要重新信任新的根证书，现有连接会被断开。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Certificate regeneration"
+msgstr "证书重新生成"
+
+msgid "Regenerate"
+msgstr "重新生成"
+
+msgid "Configuration saved, but applying it to the service failed: %s"
+msgstr "配置已保存，但应用到服务时失败：%s"
+
+msgid "Configuration saved and applied."
+msgstr "配置已保存并生效。"
+
+msgid "Certificate"
+msgstr "证书"
+
+msgid "Leaf certificate"
+msgstr "叶子证书"
+
+msgid "Private key"
+msgstr "私钥"
+
+msgid "Intermediate chain"
+msgstr "中间证书链"
+
+msgid "Path on the router to the PEM certificate that matches the private key."
+msgstr "路由器上与该私钥匹配的 PEM 证书路径。"
+
+msgid "Optional. Leave empty when the leaf file already contains the full chain."
+msgstr "可选。若叶子证书文件已包含完整链则留空。"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Import from paths"
+msgstr "从路径导入"
+
+msgid "Upload .zip and import"
+msgstr "上传 .zip 并导入"
+
+msgid "Restore self-signed"
+msgstr "恢复自签证书"
+
+msgid "The archive may contain .crt/.pem/.key files in any structure; the leaf certificate and the chain are detected automatically."
+msgstr "压缩包内可以是任意目录结构的 .crt/.pem/.key 文件，脚本会自动识别叶子证书与证书链。"
+
+msgid "Certificate import"
+msgstr "证书导入"
+
+msgid "Fill in at least the leaf certificate and private key paths, then save."
+msgstr "请先填写叶子证书和私钥路径并保存。"
+
+msgid "Upload failed"
+msgstr "上传失败"
+
+msgid "Restore self-signed certificate"
+msgstr "恢复自签证书"
+
+msgid "The imported certificate is removed and a self-signed one is generated on the next service start."
+msgstr "将删除已导入的证书，并在下次启动服务时生成自签证书。"
+
+msgid "Restore"
+msgstr "恢复"
+
+msgid "Use at least 16 characters"
+msgstr "至少需要 16 个字符"

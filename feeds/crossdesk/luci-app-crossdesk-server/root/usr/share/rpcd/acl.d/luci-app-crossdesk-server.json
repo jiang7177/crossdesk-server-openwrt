@@ -1,0 +1,23 @@
+{
+	"luci-app-crossdesk-server": {
+		"description": "Grant access to the CrossDesk Server configuration and status",
+		"read": {
+			"file": {
+				"/usr/libexec/crossdesk-server/*": [ "read", "exec" ],
+				"/etc/init.d/crossdesk-server": [ "exec" ],
+				"/etc/init.d/turnserver": [ "exec" ]
+			},
+			"uci": [ "crossdesk-server" ]
+		},
+		"write": {
+			"file": {
+				"/etc/config/crossdesk-server": [ "write" ],
+				"/etc/init.d/crossdesk-server": [ "exec" ],
+				"/etc/init.d/turnserver": [ "exec" ],
+				"/usr/libexec/crossdesk-server/*": [ "exec" ],
+				"/tmp/crossdesk-cert.zip": [ "write" ]
+			},
+			"uci": [ "crossdesk-server", "turnserver" ]
+		}
+	}
+}

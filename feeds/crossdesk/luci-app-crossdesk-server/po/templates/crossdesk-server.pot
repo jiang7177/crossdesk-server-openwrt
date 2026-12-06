@@ -1,0 +1,254 @@
+# Translation template for luci-app-crossdesk-server
+#
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Checking…"
+msgstr ""
+
+msgid "Open web dashboard"
+msgstr ""
+
+msgid "Service status"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+msgid "PID"
+msgstr ""
+
+msgid "Signaling port"
+msgstr ""
+
+msgid "TLS certificate"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Online devices"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Mobile"
+msgstr ""
+
+msgid "Web"
+msgstr ""
+
+msgid "Active sessions"
+msgstr ""
+
+msgid "Online duration"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Show log"
+msgstr ""
+
+msgid "Download root certificate"
+msgstr ""
+
+msgid "Regenerate certificate"
+msgstr ""
+
+msgid "CrossDesk Server"
+msgstr ""
+
+msgid "Device registration, presence, WebRTC signaling and short lived TURN credentials for CrossDesk clients. The integrated web dashboard is served at https://ADDRESS:PORT/admin once an administrator account is configured."
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Start on boot"
+msgstr ""
+
+msgid "Start CrossDesk Server automatically on boot. The service can always be started manually with the buttons above."
+msgstr ""
+
+msgid "WSS signaling, the HTTPS status endpoint and the web dashboard share this TCP port."
+msgstr ""
+
+msgid "Public address"
+msgstr ""
+
+msgid "IP address or domain that clients use to reach this server. Used for TURN advertisement and the generated certificate. Leave empty to detect the WAN address at startup."
+msgstr ""
+
+msgid "Local address"
+msgstr ""
+
+msgid "Optional address of the interface coturn should bind for relay. Added to the certificate subject alternative names."
+msgstr ""
+
+msgid "TURN relay"
+msgstr ""
+
+msgid "Public TURN host"
+msgstr ""
+
+msgid "Address advertised to clients for TURN. Empty uses the public address."
+msgstr ""
+
+msgid "TURN port"
+msgstr ""
+
+msgid "Relay port range start"
+msgstr ""
+
+msgid "Relay port range end"
+msgstr ""
+
+msgid "TURN shared secret"
+msgstr ""
+
+msgid "Must match the coturn static-auth-secret. Generated automatically on first start when empty."
+msgstr ""
+
+msgid "TURN credential lifetime"
+msgstr ""
+
+msgid "Lifetime in seconds of the credentials handed to clients."
+msgstr ""
+
+msgid "Custom ICE servers"
+msgstr ""
+
+msgid "Optional JSON array replacing the generated STUN/TURN list. Leave empty to advertise the defaults built from the settings above."
+msgstr ""
+
+msgid "Expected a JSON array"
+msgstr ""
+
+msgid "Invalid JSON"
+msgstr ""
+
+msgid "Web dashboard"
+msgstr ""
+
+msgid "Administrator"
+msgstr ""
+
+msgid "Leave empty to disable the web dashboard."
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Stored in /etc/config/crossdesk-server. Changing it takes effect after a restart."
+msgstr ""
+
+msgid "Storage and logs"
+msgstr ""
+
+msgid "Data directory"
+msgstr ""
+
+msgid "Persistent directory for the database and certificates. Point it to external storage when flash space or wear is a concern."
+msgstr ""
+
+msgid "Log directory"
+msgstr ""
+
+msgid "Leave empty to keep the upstream default /var/log/crossdesk on tmpfs, or point it to persistent storage."
+msgstr ""
+
+msgid "Generate certificate"
+msgstr ""
+
+msgid "Create a self-signed root CA and server certificate on start when none exist."
+msgstr ""
+
+msgid "Log retention"
+msgstr ""
+
+msgid "Offline device retention"
+msgstr ""
+
+msgid "Advanced"
+msgstr ""
+
+msgid "Maximum connections"
+msgstr ""
+
+msgid "Maximum concurrent handshakes"
+msgstr ""
+
+msgid "Authentication workers"
+msgstr ""
+
+msgid "File descriptor limit"
+msgstr ""
+
+msgid "Raised with prlimit by procd. The effective limit is capped by the kernel."
+msgstr ""
+
+msgid "Open firewall ports"
+msgstr ""
+
+msgid "Create WAN ACCEPT rules for the signaling port, the TURN port and the relay range. Disable when the ports are exposed differently."
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Stopped"
+msgstr ""
+
+msgid "Present"
+msgstr ""
+
+msgid "Missing"
+msgstr ""
+
+msgid "Failed to %s the service: %s"
+msgstr ""
+
+msgid "%s completed."
+msgstr ""
+
+msgid "(no output)"
+msgstr ""
+
+msgid "CrossDesk Server log"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Root certificate not available yet, start the service first."
+msgstr ""
+
+msgid "A new root CA and server certificate will be created and the service is restarted. Every client has to trust the new root certificate afterwards, existing connections are dropped."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Certificate regeneration"
+msgstr ""
+
+msgid "Regenerate"
+msgstr ""
+
+msgid "Configuration saved, but applying it to the service failed: %s"
+msgstr ""
+
+msgid "Configuration saved and applied."
+msgstr ""

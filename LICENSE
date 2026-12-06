@@ -1,0 +1,16 @@
+This repository contains OpenWrt packaging for CrossDesk Server
+(https://github.com/kunkundi/crossdesk-server).
+
+- The upstream CrossDesk Server is licensed under the GNU Lesser General
+  Public License v3.0 (LGPL-3.0). A copy of the license text is available at
+  https://www.gnu.org/licenses/lgpl-3.0.txt and in the upstream repository.
+- The packaging scripts, the LuCI application, the helper scripts and the
+  documentation in this repository are distributed under the same terms
+  (LGPL-3.0), so the combined work stays compatible with upstream.
+- `feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server` and the
+  `.ipk` files in `dist/` are unmodified builds published by the CrossDesk
+  project; copyright remains with their respective authors.
+- `dist/crossdesk-musl-aarch64-bundle.tgz` additionally contains the glibc
+  runtime libraries (libc6, libstdc++6, libgcc-s1) from Ubuntu 22.04 arm64.
+  Those files are covered by the GNU LGPL-2.1 / GPL-3.0 with GCC runtime
+  exceptions; see the Ubuntu package copyright files.

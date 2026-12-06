@@ -1,0 +1,10 @@
+# keep everything LF: these are shell scripts, Makefiles and OpenWrt files
+* text=auto eol=lf
+
+# binaries must stay untouched
+*.png binary
+*.ipk binary
+*.tgz binary
+*.gz binary
+*.crt binary
+*.key binary

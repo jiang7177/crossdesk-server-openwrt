@@ -1,0 +1,357 @@
+#!/bin/sh /etc/rc.common
+# CrossDesk Server service wrapper for OpenWrt.
+#
+# The upstream binary uses fixed runtime paths:
+#   /var/lib/crossdesk/certs/api.crossdesk.cn_bundle.crt
+#   /var/lib/crossdesk/certs/api.crossdesk.cn.key
+#   /var/lib/crossdesk/db/crossdesk-server.db
+#   /var/log/crossdesk
+# On OpenWrt /var lives on tmpfs, so these paths are symlinked into a
+# persistent directory (option "data_dir", default /etc/crossdesk).
+
+START=95
+STOP=20
+USE_PROCD=1
+
+BIN=/usr/sbin/crossdesk_server
+LIBEXEC=/usr/libexec/crossdesk-server
+DATA_MOUNT=/var/lib/crossdesk
+LOG_MOUNT=/var/log/crossdesk
+
+. /lib/functions.sh
+. /lib/functions/network.sh
+
+log_msg() {
+	logger -t crossdesk-server "$*"
+}
+
+generate_hex() {
+	local bytes=${1:-32} out=""
+
+	# openssl is a dependency of this package and is the most portable source
+	if command -v openssl >/dev/null 2>&1; then
+		out=$(openssl rand -hex "$bytes" 2>/dev/null)
+	fi
+
+	# `od` is not part of every busybox build, try the other applets too
+	if [ -z "$out" ] && command -v od >/dev/null 2>&1; then
+		out=$(od -An -N "$bytes" -tx1 /dev/urandom 2>/dev/null | tr -d ' \r\n')
+	fi
+
+	if [ -z "$out" ] && command -v hexdump >/dev/null 2>&1; then
+		out=$(head -c "$bytes" /dev/urandom 2>/dev/null | hexdump -v -e '/1 "%02x"' 2>/dev/null)
+	fi
+
+	if [ -z "$out" ] && command -v sha256sum >/dev/null 2>&1; then
+		out=$(head -c "$((bytes * 2))" /dev/urandom 2>/dev/null | sha256sum 2>/dev/null | cut -c1-"$((bytes * 2))")
+	fi
+
+	if [ -z "$out" ] && command -v md5sum >/dev/null 2>&1; then
+		out=$(head -c "$((bytes * 2))" /dev/urandom 2>/dev/null | md5sum 2>/dev/null | cut -c1-"$((bytes * 2))")
+	fi
+
+	echo "$out"
+}
+
+enabled_bool() {
+	local value
+	config_get_bool value main enabled 0
+	[ "$value" = 1 ]
+}
+
+prepare_storage() {
+	local data_dir log_dir target
+
+	config_get data_dir main data_dir /etc/crossdesk
+	config_get log_dir main log_dir ""
+
+	data_dir=${data_dir%/}
+	log_dir=${log_dir%/}
+
+	target="$data_dir/lib"
+	mkdir -p "$target/db" "$target/certs" || return 1
+
+	# /var/lib/crossdesk -> persistent directory
+	mkdir -p /var/lib
+	if [ -L "$DATA_MOUNT" ]; then
+		[ "$(readlink "$DATA_MOUNT")" = "$target" ] || ln -sfn "$target" "$DATA_MOUNT"
+	elif [ -d "$DATA_MOUNT" ]; then
+		cp -a "$DATA_MOUNT/." "$target/" 2>/dev/null
+		rm -rf "$DATA_MOUNT"
+		ln -s "$target" "$DATA_MOUNT"
+	else
+		ln -s "$target" "$DATA_MOUNT"
+	fi
+
+	# /var/log/crossdesk -> optional persistent log directory
+	if [ -n "$log_dir" ]; then
+		mkdir -p "$log_dir"
+		if [ -L "$LOG_MOUNT" ]; then
+			[ "$(readlink "$LOG_MOUNT")" = "$log_dir" ] || ln -sfn "$log_dir" "$LOG_MOUNT"
+		elif [ -d "$LOG_MOUNT" ]; then
+			cp -a "$LOG_MOUNT/." "$log_dir/" 2>/dev/null
+			rm -rf "$LOG_MOUNT"
+			ln -s "$log_dir" "$LOG_MOUNT"
+		else
+			ln -s "$log_dir" "$LOG_MOUNT"
+		fi
+	else
+		mkdir -p "$LOG_MOUNT"
+	fi
+
+	return 0
+}
+
+ensure_secret() {
+	local secret
+
+	config_get secret main auth_secret ""
+	[ -n "$secret" ] && return 0
+
+	secret=$(generate_hex 32)
+
+	case "$secret" in
+		""|*[!0-9a-f]*)
+			log_msg "cannot generate a TURN shared secret: no usable random source"
+			return 1
+			;;
+	esac
+
+	if [ ${#secret} -lt 32 ]; then
+		log_msg "generated TURN secret is too short (${#secret} chars), ignoring it"
+		return 1
+	fi
+
+	uci -q set "crossdesk-server.main.auth_secret=$secret"
+	uci -q commit crossdesk-server
+	log_msg "generated a TURN shared secret (${#secret} hex chars)"
+	return 0
+}
+
+ensure_certs() {
+	local data_dir external_ip internal_ip public_host hostname lan_ip
+	local certs san_file san_list want_cn reuse
+
+	config_get data_dir main data_dir /etc/crossdesk
+	config_get external_ip main external_ip ""
+	config_get internal_ip main internal_ip ""
+	config_get public_host main public_host ""
+	config_get_bool autocert main auto_cert 1
+
+	data_dir=${data_dir%/}
+	certs="$data_dir/lib/certs"
+	san_file="$certs/.san"
+
+	[ "$autocert" = 1 ] || return 0
+
+	network_get_ipaddr lan_ip lan 2>/dev/null
+	if [ -z "$external_ip" ]; then
+		network_get_ipaddr external_ip wan 2>/dev/null
+	fi
+	[ -n "$external_ip" ] || external_ip="$lan_ip"
+
+	if [ -z "$external_ip" ]; then
+		log_msg "no public address configured, cannot generate a TLS certificate"
+		return 1
+	fi
+
+	hostname=$(uci -q get system.@system[0].hostname)
+	want_cn="$external_ip"
+
+	# Every address a client may legitimately use goes into the SAN.
+	san_list=""
+	add_san() {
+		[ -n "$1" ] || return 0
+		case " $san_list " in
+			*" $1 "*) ;;
+			*) san_list="${san_list:+$san_list }$1" ;;
+		esac
+	}
+	add_san "$external_ip"
+	add_san "$lan_ip"
+	add_san "$internal_ip"
+	add_san "$public_host"
+	add_san "$hostname"
+	add_san 127.0.0.1
+	add_san localhost
+
+	mkdir -p "$certs"
+
+	reuse=0
+	if [ -s "$certs/api.crossdesk.cn_bundle.crt" ] && [ -s "$certs/api.crossdesk.cn.key" ]; then
+		if [ -s "$san_file" ] && [ "$(cat "$san_file")" = "$san_list" ]; then
+			return 0
+		fi
+		reuse=1
+	fi
+
+	if [ "$reuse" = 1 ] && [ -s "$certs/root-ca.key" ] && [ -s "$certs/api.crossdesk.cn_root.crt" ]; then
+		# Address changed: re-sign with the existing CA so clients keep trusting us.
+		if "$LIBEXEC/gen-certs.sh" --reuse-ca "$certs" "$want_cn" $san_list; then
+			printf '%s\n' "$san_list" > "$san_file"
+			log_msg "re-signed the TLS certificate for: $san_list"
+			return 0
+		fi
+	else
+		rm -rf "$certs"
+		mkdir -p "$certs"
+		if "$LIBEXEC/gen-certs.sh" "$certs" "$want_cn" $san_list; then
+			printf '%s\n' "$san_list" > "$san_file"
+			log_msg "generated a TLS certificate for: $san_list"
+			return 0
+		fi
+	fi
+
+	log_msg "certificate generation failed, is openssl-util installed?"
+	return 1
+}
+
+apply_firewall() {
+	local port="$1" turn_port="$2" min_port="$3" max_port="$4"
+	local open current changed=0
+
+	config_get_bool open main open_firewall 0
+
+	if [ "$open" != 1 ]; then
+		if [ -n "$(uci -q get firewall.crossdesk_signal)" ] ||
+		   [ -n "$(uci -q get firewall.crossdesk_turn)" ] ||
+		   [ -n "$(uci -q get firewall.crossdesk_relay)" ]; then
+			uci -q delete firewall.crossdesk_signal
+			uci -q delete firewall.crossdesk_turn
+			uci -q delete firewall.crossdesk_relay
+			uci -q commit firewall
+			changed=1
+		fi
+	else
+		current="$(uci -q get firewall.crossdesk_signal.dest_port)/$(uci -q get firewall.crossdesk_turn.dest_port)/$(uci -q get firewall.crossdesk_relay.dest_port)"
+		if [ "$current" != "$port/$turn_port/$min_port-$max_port" ]; then
+			uci -q delete firewall.crossdesk_signal
+			uci -q set firewall.crossdesk_signal=rule
+			uci -q set firewall.crossdesk_signal.name='CrossDesk signaling'
+			uci -q set firewall.crossdesk_signal.src=wan
+			uci -q set firewall.crossdesk_signal.proto=tcp
+			uci -q set "firewall.crossdesk_signal.dest_port=$port"
+			uci -q set firewall.crossdesk_signal.target=ACCEPT
+
+			uci -q delete firewall.crossdesk_turn
+			uci -q set firewall.crossdesk_turn=rule
+			uci -q set firewall.crossdesk_turn.name='CrossDesk TURN'
+			uci -q set firewall.crossdesk_turn.src=wan
+			uci -q set firewall.crossdesk_turn.proto='tcp udp'
+			uci -q set "firewall.crossdesk_turn.dest_port=$turn_port"
+			uci -q set firewall.crossdesk_turn.target=ACCEPT
+
+			uci -q delete firewall.crossdesk_relay
+			uci -q set firewall.crossdesk_relay=rule
+			uci -q set firewall.crossdesk_relay.name='CrossDesk TURN relay'
+			uci -q set firewall.crossdesk_relay.src=wan
+			uci -q set firewall.crossdesk_relay.proto=udp
+			uci -q set "firewall.crossdesk_relay.dest_port=$min_port-$max_port"
+			uci -q set firewall.crossdesk_relay.target=ACCEPT
+
+			uci -q commit firewall
+			changed=1
+		fi
+	fi
+
+	if [ "$changed" = 1 ]; then
+		/etc/init.d/firewall reload >/dev/null 2>&1
+	fi
+}
+
+start_service() {
+	local port external_ip internal_ip public_host
+	local turn_port turn_min turn_max auth_secret turn_ttl ice_servers
+	local admin_user admin_pass
+	local log_days offline_days retention_interval
+	local max_conn max_hs auth_workers max_nofile
+
+	config_load crossdesk-server
+
+	prepare_storage || {
+		log_msg "unable to prepare persistent storage"
+		return 1
+	}
+	ensure_secret || log_msg "warning: TURN shared secret is empty, TURN credentials will not work"
+	# uci may have been written above, reload the cached configuration
+	config_load crossdesk-server
+	ensure_certs || return 1
+
+	config_get port main port 9099
+	config_get external_ip main external_ip ""
+	config_get internal_ip main internal_ip ""
+	config_get public_host main public_host ""
+	config_get turn_port main turn_port 3478
+	config_get turn_min main turn_min_port 50000
+	config_get turn_max main turn_max_port 60000
+	config_get auth_secret main auth_secret ""
+	config_get turn_ttl main turn_credential_ttl 3600
+	config_get ice_servers main ice_servers ""
+	config_get admin_user main admin_username ""
+	config_get admin_pass main admin_password ""
+	config_get log_days main log_retention_days 185
+	config_get offline_days main offline_retention_days 180
+	config_get retention_interval main retention_interval 3600
+	config_get max_conn main max_connections 8192
+	config_get max_hs main max_handshakes 128
+	config_get auth_workers main auth_workers 2
+	config_get max_nofile main max_nofile 32768
+
+	if [ -z "$external_ip" ]; then
+		network_get_ipaddr external_ip wan 2>/dev/null
+	fi
+
+	apply_firewall "$port" "$turn_port" "$turn_min" "$turn_max"
+
+	log_msg "starting CrossDesk Server on port $port"
+
+	procd_open_instance
+	procd_set_param command "$BIN" "$port"
+	procd_set_param env \
+		EXTERNAL_IP="$external_ip" \
+		CROSSDESK_SERVER_PORT="$port" \
+		CROSSDESK_ADMIN_WEB_DIR=/usr/share/crossdesk/admin \
+		COTURN_PUBLIC_HOST="$public_host" \
+		COTURN_PORT="$turn_port" \
+		COTURN_AUTH_SECRET="$auth_secret" \
+		COTURN_CREDENTIAL_TTL_SECONDS="$turn_ttl" \
+		CROSSDESK_ICE_SERVERS="$ice_servers" \
+		ADMIN_USERNAME="$admin_user" \
+		ADMIN_PASSWORD="$admin_pass" \
+		CROSSDESK_LOG_RETENTION_DAYS="$log_days" \
+		CROSSDESK_OFFLINE_RETENTION_DAYS="$offline_days" \
+		CROSSDESK_RETENTION_INTERVAL_SECONDS="$retention_interval" \
+		CROSSDESK_MAX_CONNECTIONS="$max_conn" \
+		CROSSDESK_MAX_HANDSHAKES="$max_hs" \
+		CROSSDESK_AUTH_WORKERS="$auth_workers"
+	procd_set_param limits nofile="$max_nofile $max_nofile"
+	procd_set_param respawn
+	procd_set_param file /etc/config/crossdesk-server
+	procd_set_param stdout 0
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+stop_service() {
+	log_msg "stopping CrossDesk Server"
+}
+
+regen_cert() {
+	local data_dir
+
+	config_load crossdesk-server
+	config_get data_dir main data_dir /etc/crossdesk
+	data_dir=${data_dir%/}
+
+	stop
+	rm -rf "$data_dir/lib/certs" /var/lib/crossdesk/certs
+	start
+}
+
+# rcS calls every enabled init script with "boot"; the UCI "enabled" option
+# only controls whether the service comes up automatically.
+boot() {
+	config_load crossdesk-server
+	enabled_bool || return 0
+	start
+}

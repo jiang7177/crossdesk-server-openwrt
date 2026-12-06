@@ -1,0 +1,17 @@
+# build scratch
+.build/
+.cache/
+
+# local SSH key used for pushing, never commit
+.git-ssh/
+
+# editor / OS noise
+Thumbs.db
+.DS_Store
+*.swp
+
+# local deploy key
+.gitkeys/
+
+# created by ssh -o UserKnownHostsFile=NUL on Windows
+NUL

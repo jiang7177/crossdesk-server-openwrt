@@ -4,7 +4,7 @@
  * deployment (aarch64), from this repository plus the prebuilt bundle in
  * dist/crossdesk-musl-aarch64-bundle.tgz.
  *
- *   node scripts/build-musl-ipks.js [--arch aarch64_cortex-a53] [--version 1.1.44-1]
+ *   node scripts/build-musl-ipks.js [--arch aarch64_cortex-a53] [--version 1.1.48-1]
  *
  * Output: dist/crossdesk-server_<v>_<arch>.ipk
  *         dist/luci-app-crossdesk-server_<v>_all.ipk
@@ -25,7 +25,7 @@ const SERVER = path.join(ROOT, 'feeds/crossdesk/crossdesk-server');
 const LUCI = path.join(ROOT, 'feeds/crossdesk/luci-app-crossdesk-server');
 
 let ARCH = 'aarch64_cortex-a53';
-let VERSION = '1.1.44-1';
+let VERSION = '1.1.48-1';
 
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {

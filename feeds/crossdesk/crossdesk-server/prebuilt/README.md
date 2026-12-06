@@ -10,8 +10,8 @@ It is installed as `/usr/sbin/crossdesk_server` and is **not** rebuilt by the
 OpenWrt build system.
 
 The file currently committed in this directory is the official
-`crossdesk_server-linux-amd64` asset of release **v1.1.44** (`ELF 64-bit
-LSB, x86-64`, 10.6 MB). Replace it when you build for aarch64 or upgrade the
+`crossdesk_server-linux-amd64` asset of release **v1.1.48** (`ELF 64-bit
+LSB, x86-64`, 10.4 MB). Replace it when you build for aarch64 or upgrade the
 version.
 
 ## Which asset
@@ -27,14 +27,14 @@ matches the firmware architecture, then drop the version suffix:
 ```sh
 # x86_64
 curl -L -o prebuilt/crossdesk_server \
-  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.44/crossdesk_server-linux-amd64
+  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.48/crossdesk_server-linux-amd64
 chmod 0755 prebuilt/crossdesk_server
 ```
 
 Or let the helper script pick the right asset and verify it:
 
 ```sh
-./scripts/fetch-prebuilt.sh 1.1.44
+./scripts/fetch-prebuilt.sh 1.1.48
 ```
 
 ## Runtime requirements

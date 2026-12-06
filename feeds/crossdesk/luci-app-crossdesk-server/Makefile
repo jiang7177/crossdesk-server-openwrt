@@ -5,7 +5,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-crossdesk-server
-PKG_VERSION:=1.1.44
+PKG_VERSION:=1.1.48
 PKG_RELEASE:=1
 PKG_LICENSE:=LGPL-3.0-only
 PKG_MAINTAINER:=CrossDesk OpenWrt packaging

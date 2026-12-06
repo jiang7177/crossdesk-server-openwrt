@@ -5,7 +5,7 @@ ships it as static files under `src/admin/web/`. Without them `/admin` returns
 HTTP 500 with `Admin frontend assets were not found.`
 
 These four files are copied verbatim from
-`kunkundi/crossdesk-server` tag **v1.1.44** (`src/admin/web/`):
+`kunkundi/crossdesk-server` tag **v1.1.48** (`src/admin/web/`):
 
 | File | Size | Purpose |
 | --- | --- | --- |

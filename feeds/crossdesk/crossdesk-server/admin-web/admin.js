@@ -1,4 +1,14 @@
     const chinese = {
+      "Server admin": "服务端后台",
+      "Admin console": "管理控制台",
+      "Server admin console": "服务端管理控制台",
+      "Adjust connection admission, authentication queue and ICE configuration.": "调整连接准入、认证队列与 ICE 配置。",
+      "Connection type": "连接类型",
+      "Route": "连接类型",
+      "Uptime": "本次在线",
+      "Expand details": "展开详情",
+      "Collapse details": "收起详情",
+      "No active connection": "无活动连接",
       "Server resources": "服务器资源",
       "Host CPU": "整机 CPU",
       "Server process (100% per core)": "信令进程（单核 100%）",
@@ -11,8 +21,10 @@
       "Signaling capacity": "信令容量",
       "Connections / limit": "当前连接 / 生效上限",
       "Open descriptors / limit": "打开的文件描述符 / 上限",
+      "Access & auth": "接入与认证",
+      "Admin preferences": "管理偏好",
+      "Maximum allowed": "允许的最大值",
       "Refresh preferences": "刷新偏好",
-      "Changes take effect immediately on this signaling server.": "修改会立即在当前信令服务器上生效。",
       "Unable to load the connection limit. Reload this page to retry.": "未能读取连接上限，请重新加载此页后重试。",
       "Change connection limit": "调整连接上限",
       "New connection limit": "新连接上限",
@@ -23,15 +35,13 @@
       "Admin override": "后台覆盖（已保存）",
       "Environment variable": "环境变量",
       "Built-in default": "内置默认值",
-      "The process file descriptor budget limits the effective value.": "进程的文件描述符预算限制了实际生效上限。",
-      "Advanced admission limits (read-only)": "高级接入参数（只读）",
+      "The configured limit of {configured} is capped by the file descriptor budget.": "配置值为 {configured}，进程的文件描述符预算限制了实际生效上限。",
       "Concurrent handshakes": "全局并发握手上限",
       "Concurrent handshakes per source IP": "单个来源 IP 的并发握手上限",
       "Handshakes per minute per source IP": "单个来源 IP 每分钟的握手上限",
       "Authentication queue capacity (including active jobs)": "认证队列容量（含执行中的任务）",
-      "Per-IP handshake limits apply after at least 20 failures and a failure rate above 80% in the one-minute window.": "单个来源 IP 在一分钟窗口内握手失败至少 20 次且失败率超过 80% 时，才启用上述单 IP 限额。",
+      "Per-IP handshake limits apply after at least 20 failures and a failure rate above 80% in the one-minute window.": "当同一来源 IP 在一分钟内至少有 20 次握手失败，且失败率超过 80% 时，单 IP 限额开始生效。",
       "Limit saved. Reload the page to verify the effective value.": "连接上限已保存，请重新加载此页以确认实际生效值。",
-      "Configured {configured} · Startup default {environment} · Maximum {ceiling}": "配置值 {configured} · 启动默认值 {environment} · 允许的最大值 {ceiling}",
       "Connection limit saved.": "连接上限已生效。",
       "Unable to save the limit. Refresh and retry.": "未能保存连接上限，请刷新后重试。",
       "Enter a whole number from 1 to {ceiling}.": "请输入 1 至 {ceiling} 的整数。",
@@ -131,7 +141,9 @@
       'Host / session': '被控端 / 会话',
       '{count} participants': '{count} 位参与者',
       '{count} controllers': '{count} 个控制端',
-      'SERVER CONSOLE': '服务端控制台',
+      'Monitoring': '监控',
+      'Management': '管理',
+      'System': '系统',
       'Loading console…': '正在加载管理控制台…',
       'Sign in with your server administrator account.': '使用服务端管理员账户登录。',
       'Signing in…': '正在登录…',
@@ -256,11 +268,11 @@
       'Connection error': '连接失败，请重试',
       'Failed to disconnect session': '断开会话失败',
       'Failed to log out': '退出登录失败，请重试',
-      'controlling {count}': '正在控制 {count} 台设备',
+      'controlling {count}': '控制 {count} 台',
       'Direct': '直连',
       'Relay': '中继',
       'Unreported': '未上报',
-      'controlled by {count}': '有 {count} 个控制方',
+      'controlled by {count}': '被 {count} 台控制',
       'host {id}': '被控端 {id}',
       '{start}-{end} of {total}': '第 {start}-{end} 条，共 {total} 条',
       'Disconnect all controllers from {host} (session {id})? Devices will stay online.': '确定断开所有控制端与被控设备 {host} 的连接（会话 {id}）？设备将保持在线。',
@@ -366,6 +378,8 @@
     function updateDocumentTitle() {
       const title = loginView.classList.contains('hidden') ? pageLabels[currentPage] : 'Admin Login';
       document.title = `${t(title)} · CrossDesk`;
+      const headerPage = document.getElementById('header-page');
+      if (headerPage) headerPage.textContent = t(title);
     }
 
     const state = {
@@ -489,10 +503,13 @@
         if (link.dataset.pageLink === currentPage) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       });
+      revealActiveNavLink();
       updateRefreshControls();
       document.getElementById('about-server-version').textContent = document.getElementById('server-version').textContent;
       setMessage('dashboard-error', '');
       updateDocumentTitle();
+      loadRuntimeSettings();
+      if (currentPage === 'about') loadUpdate();
       if (currentPage === 'announcements') loadAnnouncements();
       if (currentPage === 'risk') { loadRisk(); if (!listTimer) listTimer = setInterval(loadRisk, 5000); }
       if ((currentPage === 'resources' || currentPage === 'settings') && !currentResources) refreshResources();
@@ -501,7 +518,10 @@
     }
 
     function showLogin(message, values = {}) {
+      ++runtimeGeneration;
+      for (const panel of runtimePanels) panel.replaceChildren();
       document.getElementById('auth-loading').classList.add('hidden');
+      resetUpdate();
       resetDeviceData();
       expandedDevices.clear();
       ++riskSerial; riskItems = []; riskOffset = 0; riskTotal = 0; riskStale = true;
@@ -622,10 +642,6 @@
       return cell;
     }
 
-    function appendBadge(parent, value, className) {
-      return appendText(parent, 'span', value, `badge ${className}`);
-    }
-
     function setDurationDataset(cell, kind, device, base, capturedAt, running, rate) {
       const isRunning = typeof running === 'boolean' ? running : device.online;
       cell.dataset.duration = kind;
@@ -658,6 +674,10 @@
 
     function routeLabel(route) {
       return t(route === 'direct' ? 'Direct' : route === 'relay' ? 'Relay' : 'Unreported');
+    }
+
+    function displayControllerId(id) {
+      return id.replace(/^C-/, '');
     }
 
     function peerList(peers, routes) {
@@ -773,7 +793,7 @@
       syncListScroll('devices', body);
       const fragment = document.createDocumentFragment();
       if (!devices.length) {
-        appendEmptyRow(fragment, 5, 'No matching clients', 'Try another device ID, client category, platform, version or status filter.');
+        appendEmptyRow(fragment, 6, 'No matching clients', 'Try another device ID, client category, platform, version or status filter.');
         reconcileListRows(body, fragment);
         return;
       }
@@ -789,27 +809,48 @@
         const clientMeta = document.createElement('div');
         clientMeta.className = 'client-meta';
         const platform = ['web', 'cli'].includes(device.kind) ? device.kind : device.client_platform;
-        const normalizedPlatform = String(platform || '').toLowerCase();
-        const platformColor = ['windows', 'macos', 'linux', 'ios', 'android', 'web', 'cli'].includes(normalizedPlatform) ? normalizedPlatform : 'unknown';
-        appendBadge(clientMeta, device.kind === 'cli' ? t('CLI client') : device.kind === 'web' ? t('Web client')
-          : platformLabel(platform) || t(device.kind === 'mobile' ? 'Mobile client' : 'PC client'), `platform platform-${platformColor}`);
+        appendText(clientMeta, 'span', device.kind === 'cli' ? t('CLI client') : device.kind === 'web' ? t('Web client')
+          : platformLabel(platform) || t(device.kind === 'mobile' ? 'Mobile client' : 'PC client'));
         if (device.client_version) {
-          appendBadge(clientMeta, device.client_version, 'version');
+          appendText(clientMeta, 'span', device.client_version);
         }
         clientCell.appendChild(clientMeta);
         row.appendChild(clientCell);
 
         const statusCell = document.createElement('td');
         labelCell(statusCell, 'State');
-        appendBadge(statusCell, t(device.online ? 'Online' : 'Offline'),
-          device.online ? 'online' : 'offline');
+        const presence = appendText(statusCell, 'span', t(device.online ? 'Online' : 'Offline'), 'presence-state');
+        presence.dataset.state = device.online ? 'online' : 'offline';
         if (activeSessions > 0) {
           appendText(statusCell, 'span', sessionSummary(device), 'session-summary');
         }
         row.appendChild(statusCell);
 
+        const connectionCell = document.createElement('td');
+        connectionCell.className = 'connection-cell';
+        labelCell(connectionCell, 'Route');
+        const routes = [];
+        const addRoute = route => {
+          if ((route === 'direct' || route === 'relay') && !routes.includes(route)) routes.push(route);
+        };
+        for (const {route} of device.control_routes || []) addRoute(route);
+        for (const {route} of device.controlled_by_routes || []) addRoute(route);
+        if (!routes.length) {
+          const empty = appendText(connectionCell, 'span', '—', 'conn-empty');
+          empty.title = t('No active connection');
+        } else {
+          routes.sort((a, b) => a === b ? 0 : a === 'direct' ? -1 : 1);
+          const stack = document.createElement('div');
+          stack.className = 'conn-stack';
+          for (const route of routes) {
+            appendText(stack, 'span', routeLabel(route), route === 'direct' ? 'badge blue' : 'badge slate');
+          }
+          connectionCell.appendChild(stack);
+        }
+        row.appendChild(connectionCell);
+
         const currentCell = appendText(row, 'td', device.online ? formatDuration(device.online_duration_seconds) : '-');
-        labelCell(currentCell, 'Current online');
+        labelCell(currentCell, 'Uptime');
         setDurationDataset(currentCell, 'current', device, device.online_duration_seconds, capturedAt);
         const lastSeenCell = labelCell(document.createElement('td'), 'Last seen');
         if (device.updated_at) {
@@ -828,8 +869,8 @@
         detailButton.type = 'button';
         detailButton.dataset.deviceId = device.id;
         detailButton.setAttribute('aria-expanded', String(isExpanded));
-        detailButton.setAttribute('aria-label', `${t(isExpanded ? 'Hide' : 'Details')} · ${device.id}`);
-        detailButton.textContent = t(isExpanded ? 'Hide' : 'Details');
+        detailButton.setAttribute('aria-label', `${t(isExpanded ? 'Collapse details' : 'Expand details')} · ${device.id}`);
+        detailButton.textContent = t(isExpanded ? 'Collapse details' : 'Expand details');
         detailButton.addEventListener('click', event => {
           const opening = !expandedDevices.has(device.id);
           if (opening) expandedDevices.add(device.id);
@@ -849,7 +890,7 @@
           detailsRow.dataset.rowKey = `details:${device.id}`;
           detailsRow.className = 'details-row';
           const detailsCell = document.createElement('td');
-          detailsCell.colSpan = 5;
+          detailsCell.colSpan = 6;
           const details = document.createElement('div');
           details.className = 'device-details';
           const connection = appendDetailGroup(details, 'Connection');
@@ -926,11 +967,10 @@
         const controllers = row.querySelector('.session-controllers');
         for (const guest of guests) {
           const peer = document.createElement('li');
-          appendText(peer, 'span', guest, 'device-id');
+          appendText(peer, 'span', displayControllerId(guest), 'device-id');
           const route = session.guest_routes?.[guest];
           const reported = route === 'direct' || route === 'relay';
-          const badge = appendText(peer, 'span', reported ? routeLabel(route) : t('Route unreported'), 'session-route');
-          if (reported) badge.dataset.route = route;
+          appendText(peer, 'span', reported ? routeLabel(route) : t('Route unreported'), 'session-route');
           controllers.appendChild(peer);
         }
         row.querySelector('.session-host').textContent = session.host_id;
@@ -1122,25 +1162,20 @@
         ? value.toLocaleString(locale(), {maximumFractionDigits: digits}) : '—';
       if (currentPage === 'settings') {
         document.getElementById('capacity-settings').hidden = !data?.limit_ceiling;
-        document.getElementById('admission-settings').hidden = !data?.admission_limits;
-        if (data?.admission_limits) {
-          for (const value of document.querySelectorAll('[data-admission-limit]')) {
-            value.textContent = number(data.admission_limits[value.dataset.admissionLimit]);
-          }
-        }
         if (data?.limit_ceiling) {
           document.getElementById('capacity-effective').textContent = number(data.connection_limit);
           const sources = {override: 'Admin override', environment: 'Environment variable', builtin: 'Built-in default'};
           document.getElementById('capacity-source').textContent = t(sources[data.limit_source] || '—');
-          document.getElementById('capacity-fd-limit').classList.toggle('hidden', data.connection_limit >= data.configured_limit);
+          document.getElementById('capacity-startup').textContent = number(data.environment_limit);
+          document.getElementById('capacity-ceiling').textContent = number(data.limit_ceiling);
+          const capped = data.connection_limit < data.configured_limit;
+          document.getElementById('capacity-fd-limit').classList.toggle('hidden', !capped);
+          if (capped) setMessage('capacity-fd-limit', 'The configured limit of {configured} is capped by the file descriptor budget.',
+            {configured: number(data.configured_limit)});
           const input = document.getElementById('capacity-input');
           input.max = data.limit_ceiling;
           input.placeholder = data.configured_limit;
           document.getElementById('capacity-default').disabled = savingCapacity || !data.limit_overridden;
-          setMessage('capacity-current', 'Configured {configured} · Startup default {environment} · Maximum {ceiling}', {
-            configured: number(data.configured_limit), environment: number(data.environment_limit),
-            ceiling: number(data.limit_ceiling)
-          });
         }
         return;
       }
@@ -1158,6 +1193,15 @@
       display('tx', unit(data?.tx_bytes_per_second, 125000, 'Mbps', 2));
       display('connections', number(data?.connections) + ' / ' + number(data?.connection_limit));
       display('fds', number(data?.fd_open) + ' / ' + number(data?.fd_limit));
+      const meter = (id, percent) => {
+        const bar = document.getElementById(id);
+        if (bar) bar.style.width = `${Math.max(0, Math.min(100, Number.isFinite(percent) ? percent : 0))}%`;
+      };
+      meter('resource-meter-cpu', data?.host_cpu_percent);
+      meter('resource-meter-memory', data?.memory_total_bytes
+        ? (1 - data.memory_available_bytes / data.memory_total_bytes) * 100 : 0);
+      meter('resource-meter-connections', data?.connection_limit
+        ? (data.connections / data.connection_limit) * 100 : 0);
     }
 
     async function saveCapacity(limit) {
@@ -1494,7 +1538,7 @@
       "Query one device and its controller identity. Export a database summary or clean offline records after verifying the requester's authority.": '查询单台设备及其控制端身份；核验申请权限后，可导出数据库摘要或清理离线记录。',
       'Request reference': '请求编号',
       'Query data': '查询数据',
-      'Use an opaque case reference, not a name, email, password or verification evidence. For C- identities, enter the original device ID.': '请求编号仅用字母、数字、连字符或下划线，不要填写姓名、邮箱、密码或核验材料。C- 开头的控制端身份请填写原设备 ID。',
+      'Use an opaque case reference, not a name, email, password or verification evidence. For controllers, enter the original device ID.': '请求编号仅用字母、数字、连字符或下划线，不要填写姓名、邮箱、密码或核验材料。查询控制端时请填写原设备 ID。',
       "Exports exclude passwords, hashes, other devices' identifiers, legacy location fields, runtime subscriptions, logs and backups. Cleanups remove related database rows and current in-memory subscriptions; logs, backups and client-local data need separate handling.": '导出不包含密码及摘要、其他设备标识、旧地域字段、运行时订阅、日志或备份。清理会移除关联的数据库记录及当前内存订阅；日志、备份和客户端本地数据需另行处理。',
       'Admin password': '管理员密码',
       "I have verified the requester's authority and the requested scope.": '我已核验申请人的权限，并确认了请求范围。',
@@ -1586,10 +1630,12 @@
       for (const record of dataPreview.presence) {
         const row = document.createElement('tr');
         row.className = 'data-presence-row';
-        const values = [record.device_id, t(record.online ? 'Online' : 'Offline'),
+        const id = displayControllerId(record.device_id);
+        const values = [id, t(record.online ? 'Online' : 'Offline'),
           formatTime(record.updated_at), `${record.client_platform || '-'} / ${record.client_version || '-'}`];
         const labels = ['Device ID', 'State', 'Last seen', 'Client'];
         values.forEach((value, index) => labelCell(appendText(row, 'td', value), labels[index]));
+        if (id !== record.device_id) appendText(row.firstElementChild, 'span', t('Controller'), 'subline');
         rows.appendChild(row);
       }
       if (!dataPreview.presence.length) appendEmptyRow(rows, 4);
@@ -1716,6 +1762,7 @@
 
     function renderAnnouncements() {
       const list = announcementElement('list');
+      const focusedId = document.activeElement?.dataset.announcementId;
       list.replaceChildren();
       if (!announcementItems.length) {
         const empty = document.createElement('p');
@@ -1724,13 +1771,23 @@
       for (const item of announcementItems) {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'announcement-item';
+        button.dataset.announcementId = String(item.id);
         button.disabled = announcementBusy;
         button.setAttribute('aria-pressed', String(item.id === announcementEditing.id));
+        const top = document.createElement('span'); top.className = 'announcement-item-top';
         const title = document.createElement('strong'); title.textContent = item.title;
+        const badge = document.createElement('span');
+        badge.className = `badge ${item.published ? 'green' : 'slate'}`;
+        badge.textContent = t(item.published ? 'Published' : 'Draft');
         const meta = document.createElement('small');
-        meta.textContent = `${t(item.published ? 'Published' : 'Draft')} · ${new Date(item.updated_at * 1000).toLocaleString(locale())}`;
-        button.append(title, meta);
+        meta.textContent = new Date(item.updated_at * 1000).toLocaleString(locale());
+        const excerpt = document.createElement('span');
+        excerpt.className = 'announcement-excerpt';
+        excerpt.textContent = item.body || '';
+        top.append(title, badge);
+        button.append(top, meta, excerpt);
         button.addEventListener('click', () => editAnnouncement(item)); list.append(button);
+        if (button.dataset.announcementId === focusedId) button.focus({preventScroll: true});
       }
       announcementElement('prev').disabled = announcementBusy || announcementOffset === 0;
       announcementElement('next').disabled = announcementBusy || announcementOffset + 20 >= announcementTotal;
@@ -1823,6 +1880,136 @@
     announcementElement('refresh').addEventListener('click', loadAnnouncements);
     announcementElement('prev').addEventListener('click', () => { announcementOffset = Math.max(0, announcementOffset - 20); loadAnnouncements(); });
     announcementElement('next').addEventListener('click', () => { announcementOffset += 20; loadAnnouncements(); });
+
+    Object.assign(chinese, {
+      'Server update': '版本升级', 'Install update': '安装更新', 'Check for updates': '检查更新',
+      'Install a tagged stable release on the host to enable upgrades.': '请先在宿主机安装带版本标签的稳定版，再使用后台升级。',
+      'Update setup': '升级配置指南', 'Check for a new stable release.': '检查是否有新的稳定版本。',
+      'Enable the host updater to install releases here.': '在宿主机上启用升级程序后，即可在此安装新版本。',
+      'The host updater is offline. Check its service and configuration.': '宿主机升级程序离线，请检查其运行状态和配置。',
+      'Update request queued.': '升级程序已收到请求，正在排队。', 'Checking releases…': '正在检查稳定版本…',
+      'Latest stable release: {target}.': '最新稳定版本为 {target}。',
+      'Version {target} is available.': '发现新版本 {target}。',
+      'Verified {target} image for {platform} (SHA-256 prefix {digest}).': '已核实 {target} 的 {platform} 镜像（SHA-256 前缀 {digest}）。',
+      'No verified image is available for this platform and release.': '此版本缺少适用于当前平台的已验证镜像。',
+      'Unable to verify the image digest file from GitHub Releases.': '无法校验 GitHub Release 中的镜像摘要文件。',
+      'Unable to verify the release on Docker Hub. Check again later.': '暂时无法从 Docker Hub 核实镜像，请稍后重新检查。',
+      'The image digest or platform changed. Check for updates again.': '镜像摘要或部署平台已变更，请重新检查更新。',
+      'Downloading and verifying {target}…': '正在下载并校验 {target}…',
+      'Backing up and restarting the signaling service…': '正在备份并重启信令服务…',
+      'Recovering the previous version…': '正在恢复升级前的版本…',
+      'Verified running version {target}.': '已确认服务端正在运行 {target}。',
+      'Update failed. Check the host updater log, then check again.': '升级操作失败，请查看宿主机升级日志后重新检查。',
+      'Restored version {current}. Check the host updater log.': '已恢复到 {current}，请查看宿主机升级日志。',
+      'Recovery requires attention on the host.': '请在宿主机上检查备份和升级日志，手动处理恢复。',
+      'Waiting for the signaling service to reconnect…': '正在等待信令服务重新连接…',
+      'The release or update state changed. Refresh the status.': '版本或升级状态已变更，请刷新状态。',
+      'Refresh status': '刷新状态',
+      'Install {target}? This restarts signaling, interrupts connections and requires signing in again.': '确定安装 {target}？信令服务将重启，现有连接会中断，完成后需要重新登录。'
+    });
+    const updateMessages = {
+      unversioned: 'Install a tagged stable release on the host to enable upgrades.',
+      disabled: 'Enable the host updater to install releases here.',
+      idle: 'Check for a new stable release.', queued: 'Update request queued.', checking: 'Checking releases…',
+      available: 'Version {target} is available.', current: 'Latest stable release: {target}.',
+      downloading: 'Downloading and verifying {target}…', installing: 'Backing up and restarting the signaling service…',
+      recovering: 'Recovering the previous version…', success: 'Verified running version {target}.',
+      failed: 'Update failed. Check the host updater log, then check again.',
+      rolled_back: 'Restored version {current}. Check the host updater log.',
+      recovery_failed: 'Recovery requires attention on the host.'
+    };
+    const imageErrors = {
+      image_unavailable: 'No verified image is available for this platform and release.',
+      release_image_unavailable: 'Unable to verify the image digest file from GitHub Releases.',
+      hub_unavailable: 'Unable to verify the release on Docker Hub. Check again later.',
+      image_changed: 'The image digest or platform changed. Check for updates again.'
+    };
+    const updateElement = id => document.getElementById('update-' + id);
+    let updateTimer, updateSerial = 0, updateTarget = '', updatePending = false, updateRetry = false;
+    let updateImage = null;
+
+    function resetUpdate() {
+      ++updateSerial;
+      clearTimeout(updateTimer);
+      updateTarget = '';
+      updateImage = null;
+      updatePending = updateRetry = false;
+      updateElement('password').value = '';
+      updateElement('form').hidden = updateElement('check').hidden = true;
+    }
+
+    async function loadUpdate(action) {
+      const serial = ++updateSerial;
+      clearTimeout(updateTimer);
+      const form = updateElement('form'), button = updateElement('check');
+      const password = updateElement('password').value;
+      if (action) updateElement('password').value = '';
+      button.disabled = form.querySelector('button').disabled = true;
+      const options = {credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(8000)};
+      try {
+        if (action) {
+          const session = await fetch('/api/admin/data-session', options);
+          if (serial !== updateSerial) return;
+          if (session.status === 401) { showLogin(''); return; }
+          if (!session.ok) throw new Error();
+          const {csrf_token} = await session.json();
+          const body = action === 'install' ? {action, target: updateTarget, image: updateImage, admin_password: password} : {action};
+          Object.assign(options, {method: 'POST', headers: {'Content-Type': 'application/json', 'X-CrossDesk-CSRF': csrf_token}, body: JSON.stringify(body)});
+        }
+        const response = await fetch('/api/admin/update', options);
+        if (serial !== updateSerial) return;
+        if (response.status === 401) {
+          if (updatePending) window.location.reload();
+          else showLogin('');
+          return;
+        }
+        const state = await response.json();
+        if (serial !== updateSerial) return;
+        if (!response.ok) throw new Error(state.error);
+        if (state.server_version && state.server_version !== document.getElementById('server-version').textContent) {
+          window.location.reload();
+          return;
+        }
+        updateTarget = state.target || '';
+        updateImage = state.image || null;
+        form.hidden = state.phase !== 'available';
+        updatePending = ['queued','checking','downloading','installing','recovering'].includes(state.phase);
+        updateRetry = state.phase === 'recovery_failed';
+        button.hidden = updatePending || state.phase === 'disabled';
+        setMessage('update-check', updateRetry ? 'Refresh status' : 'Check for updates');
+        if (state.phase === 'available' && updateImage) {
+          setMessage('update-status', 'Verified {target} image for {platform} (SHA-256 prefix {digest}).',
+            {target: updateTarget, platform: updateImage.platform, digest: updateImage.digest.slice(7, 19)});
+        } else {
+          setMessage('update-status', imageErrors[state.reason] || updateMessages[state.phase] || 'Connection error', state);
+        }
+        if (updatePending) updateTimer = setTimeout(loadUpdate, 2000);
+      } catch (error) {
+        if (serial !== updateSerial) return;
+        const messages = {
+          reauthentication_failed: dataErrorMessage('reauthentication_failed'),
+          invalid_csrf: dataErrorMessage('invalid_csrf'),
+          updater_offline: 'The host updater is offline. Check its service and configuration.',
+          update_busy: 'The release or update state changed. Refresh the status.',
+          stale_update: 'The release or update state changed. Refresh the status.'
+        };
+        const retryPassword = error.message === 'reauthentication_failed';
+        form.hidden = !retryPassword;
+        button.hidden = false;
+        updateRetry = true;
+        setMessage('update-check', 'Refresh status');
+        setMessage('update-status', messages[error.message] || (updatePending ? 'Waiting for the signaling service to reconnect…' : 'Connection error'));
+        if (updatePending) updateTimer = setTimeout(loadUpdate, 3000);
+      } finally {
+        if (serial === updateSerial) button.disabled = form.querySelector('button').disabled = false;
+      }
+    }
+    updateElement('check').addEventListener('click', () => loadUpdate(updateRetry ? undefined : 'check'));
+    updateElement('form').addEventListener('submit', event => {
+      event.preventDefault();
+      if (!event.target.querySelector('button').disabled &&
+          confirm(t('Install {target}? This restarts signaling, interrupts connections and requires signing in again.', {target: updateTarget}))) loadUpdate('install');
+    });
 
     const riskElement = id => document.getElementById(`risk-${id}`);
     let riskItems = [], riskOffset = 0, riskTotal = 0, riskSerial = 0;
@@ -1952,6 +2139,431 @@
     dataElement('export').addEventListener('click', () => runDeviceDataAction('export'));
     dataElement('cleanup').addEventListener('click', () => runDeviceDataAction('cleanup'));
     renderDataPreview();
+    if (currentPage === 'settings') {
+      const tabs = Array.from(document.querySelectorAll('.settings-tabs [role="tab"]'));
+      function selectTab(active) {
+        for (const tab of tabs) {
+          const selected = tab === active;
+          tab.tabIndex = selected ? 0 : -1;
+          tab.setAttribute('aria-selected', String(selected));
+          document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+        }
+      }
+      const tabFromHash = () => tabs.find(tab => '#' + tab.getAttribute('aria-controls') === location.hash) || tabs[0];
+      selectTab(tabFromHash());
+      window.addEventListener('hashchange', () => selectTab(tabFromHash()));
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => {
+          selectTab(tab);
+          history.replaceState(history.state, '', '#' + tab.getAttribute('aria-controls'));
+        });
+        tab.addEventListener('keydown', event => {
+          const next = {ArrowRight: (index + 1) % tabs.length, ArrowLeft: (index + tabs.length - 1) % tabs.length,
+            Home: 0, End: tabs.length - 1}[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          tabs[next].focus();
+          tabs[next].click();
+        });
+      });
+    }
+
+    const runtimePanels = document.querySelectorAll(`[data-page="${currentPage}"] [data-runtime-group]`);
+    let runtimeGeneration = 0;
+    const runtimeForms = {
+      admission: ['Handshake limits', 'Per-IP handshake limits apply after at least 20 failures and a failure rate above 80% in the one-minute window.', {
+        max_handshakes: 'Concurrent handshakes', source_handshake_concurrency: 'Concurrent handshakes per source IP',
+        source_handshakes_per_minute: 'Handshakes per minute per source IP'}],
+      authentication: ['Authentication queue', 'New limits apply to incoming work. Accepted requests keep their deadlines.', {
+        auth_queue_capacity: 'Authentication queue capacity (including active jobs)', auth_source_capacity: 'Outstanding requests per source',
+        auth_source_per_minute: 'Starts per minute per source', auth_timeout_seconds: 'Request timeout (seconds)'}],
+      announcements: ['Announcement delivery', 'The delay applies between successive sends to online devices.', {
+        announcement_interval_ms: 'Send interval (milliseconds)'}],
+      retention: ['Automatic cleanup', 'Expired offline identities lose their device ID, credentials and historical associations.', {
+        offline_days: 'Offline identity retention (days)', log_days: 'Log and admin audit retention (days)', interval_seconds: 'Cleanup interval (seconds)'}],
+      ice: ['ICE and TURN', 'Saved addresses apply the next time ICE configuration is issued.', {
+        turn_ttl_seconds: 'Issued credential lifetime (seconds)'}],
+      risk: ['Automatic password limits', 'Changes apply to subsequent checks. Active cooldowns keep their expiry time.', {
+        source_failures: 'Failures per source', pair_failures: 'Failures per source and destination',
+        initial_cooldown_seconds: 'Initial cooldown (seconds)', max_cooldown_seconds: 'Maximum cooldown (seconds)'}],
+      session: ['Admin sessions', 'This lifetime applies at the next sign-in.', {admin_session_hours: 'Session lifetime (hours)'}]
+    };
+    const settingsFieldHints = {
+      max_handshakes: 'Limits how many new connections can be in the handshake stage at once. When all slots are busy, new connections wait.',
+      source_handshake_concurrency: 'Limits how many handshake slots one frequently failing IP can occupy at the same time.',
+      source_handshakes_per_minute: 'Caps the total handshakes accepted from one frequently failing IP within a minute, including ones that have already finished.',
+      auth_queue_capacity: 'Waiting and running authentication requests share these slots. When the queue is full, the server rejects new requests.',
+      auth_source_capacity: 'Caps the slots one source can occupy. Verified controllers are counted by device ID and other clients by source IP.',
+      auth_source_per_minute: 'Controls how quickly one source can start authentication jobs. Further requests stay queued until that source can start another job.',
+      auth_timeout_seconds: 'The clock starts when a request is accepted and includes time spent in the queue. A longer timeout gives requests more time to finish during busy periods.',
+      turn_ttl_seconds: 'Sets how long a client can use newly issued credentials to authenticate with a TURN relay.',
+      admin_session_hours: 'The clock starts at sign-in. When the session expires, the administrator must sign in again.'
+    };
+    Object.assign(chinese, {
+      'This limit takes effect immediately. Existing signaling connections stay open, and new connections are admitted while the total is below the limit.': '限制本机可同时维持的信令连接数，修改后立即生效。已有连接保持在线，连接数低于上限时才接纳新连接。',
+      'Limits how many new connections can be in the handshake stage at once. When all slots are busy, new connections wait.': '限制整台服务器同时处理的握手数。名额占满时，新连接需要等待。',
+      'Limits how many handshake slots one frequently failing IP can occupy at the same time.': '限制一个频繁握手失败的 IP 能同时占用多少握手名额，为其他来源留出空间。',
+      'Caps the total handshakes accepted from one frequently failing IP within a minute, including ones that have already finished.': '限制一分钟内从同一频繁失败的 IP 接纳的握手总数，已经完成的握手也计入。',
+      'Waiting and running authentication requests share these slots. When the queue is full, the server rejects new requests.': '排队中和执行中的认证请求共用这些名额。队列满时，服务器会拒绝新请求。',
+      'Caps the slots one source can occupy. Verified controllers are counted by device ID and other clients by source IP.': '限制同一来源可同时占用的认证名额。已验证的控制端按设备 ID 计数，其余客户端按来源 IP 计数。',
+      'Controls how quickly one source can start authentication jobs. Further requests stay queued until that source can start another job.': '控制同一来源启动认证的速度。达到上限后，该来源已排队的请求需要等待下一次启动机会。',
+      'The clock starts when a request is accepted and includes time spent in the queue. A longer timeout gives requests more time to finish during busy periods.': '从接纳请求时开始计时，排队时间也计入超时。调高此值可让高峰期的请求有更多时间完成认证。',
+      'Sets how long a client can use newly issued credentials to authenticate with a TURN relay.': '客户端使用临时凭据连接 TURN 中继。此值决定新签发的凭据可以使用多久。',
+      'The clock starts at sign-in. When the session expires, the administrator must sign in again.': '从管理员登录成功时开始计时，到期后需要重新登录。',
+      'Update monitoring data while the page is visible. When this is off, use the Refresh button.': '页面可见时自动更新监控数据。关闭后，可点击「刷新」获取最新数据。',
+      'Choose how often to fetch new data when auto-refresh is on. Shorter intervals send more requests.': '开启自动刷新后，每隔这段时间获取一次新数据。间隔越短，请求越频繁。',
+      'Clients use these servers to find a direct connection or relay traffic when a direct connection is unavailable.': '客户端使用这些服务器寻找直连路径。无法直连时，可通过中继转发数据。',
+      'Address field guide': '地址填写提示',
+      'STUN helps clients discover their public address. TURN relays traffic when clients cannot connect directly.': 'STUN 帮助客户端发现对外地址，TURN 在无法直连时转发数据。',
+      'Enter a hostname or IP that clients can reach, such as turn.example.com. Enter the port in the next field.': '填写客户端可以访问的域名或 IP，例如 turn.example.com。端口填在下一栏。',
+      'Enter the port the service listens on. The default for STUN and TURN is 3478.': '填写服务实际监听的端口。STUN 和 TURN 的默认端口都是 3478。',
+      'Select the transports your TURN service supports. Selecting both publishes separate UDP and TCP addresses.': '勾选 TURN 服务支持的传输方式。同时勾选会分别下发 UDP 和 TCP 地址。',
+      'Handshake limits': '握手接入限额', 'Authentication queue': '认证队列',
+      'New limits apply to incoming work. Accepted requests keep their deadlines.': '新限额用于后续接入，已接纳的请求保留原截止时间。',
+      'Outstanding requests per source': '单来源未完成请求上限', 'Starts per minute per source': '单来源每分钟启动认证上限',
+      'Request timeout (seconds)': '请求超时（秒）', 'Announcement delivery': '公告推送',
+      'The delay applies between successive sends to online devices.': '控制向在线设备连续发送两次公告通知或分片的最短间隔。',
+      'Send interval (milliseconds)': '推送间隔（毫秒）', 'Automatic cleanup': '自动清理',
+      'Expired offline identities lose their device ID, credentials and historical associations.': '离线设备到期清理时会删除设备 ID、凭据和历史关联。',
+      'Offline identity retention (days)': '离线设备身份保留天数', 'Log and admin audit retention (days)': '日志及管理数据审计保留天数',
+      'Cleanup interval (seconds)': '清理间隔（秒）', 'ICE and TURN': 'ICE / TURN 配置',
+      'Saved addresses apply the next time ICE configuration is issued.': '地址保存后，从下次签发 ICE 配置时生效。',
+      'Issued credential lifetime (seconds)': '签发凭据有效期（秒）',
+      'Automatic password limits': '自动密码风控', 'Changes apply to subsequent checks. Active cooldowns keep their expiry time.': '后续认证使用新策略，已开始的冷却保留原到期时间。',
+      'Failures per source': '单来源失败阈值', 'Failures per source and destination': '来源与目标组合失败阈值',
+      'Initial cooldown (seconds)': '初始冷却时长（秒）', 'Maximum cooldown (seconds)': '最长冷却时长（秒）',
+      'Admin sessions': '后台登录会话', 'This lifetime applies at the next sign-in.': '下次登录时使用此有效期。',
+      'Session lifetime (hours)': '会话有效期（小时）', 'Save changes': '保存修改', 'Settings saved.': '配置已保存。',
+      'Current STUN / TURN addresses': '当前生效的 STUN / TURN 地址',
+      'No addresses configured.': '当前未配置地址。', 'No startup addresses.': '启动时未配置地址。',
+      'View startup addresses': '查看启动默认地址', 'Server group {n}': '服务器组 {n}',
+      'Edit addresses': '编辑地址', 'Cancel address edits': '取消地址修改',
+      'Address draft': '待保存的地址', 'TURN addresses in a group share a deployment secret.': '同一组内的 TURN 地址共用部署侧密钥。',
+      'Add server group': '添加服务器组', 'Remove group': '移除组', 'Add address': '添加地址', 'Remove address': '移除地址',
+      'Host or IP address': '主机名或 IP 地址', 'Protocol': '协议', 'Port': '端口', 'Transport': '传输方式',
+      'Select UDP, TCP or both.': '请至少勾选一种传输方式，也可以同时勾选 UDP 和 TCP。',
+      'Saving will clear the address list.': '保存后将清空地址列表。',
+      'Effective value': '生效值', 'Startup default': '启动默认值',
+      'Concurrent edit detected. Reload to review the current values.': '配置已被其他操作修改，请重新加载核对当前值。',
+      'Cannot load or save settings. Retry or reload the page.': '无法读取或保存配置，请重试或重新加载页面。',
+      'Check the permitted range of each value.': '请检查各配置值及允许范围。',
+      'Maximum cooldown must be at least the initial cooldown.': '最长冷却时长须大于或等于初始冷却时长。',
+      'Check the ICE URLs, grouping and deployment TURN secrets.': '请检查 ICE 地址、分组及部署侧 TURN 共享密钥。',
+      'Shorten offline retention to {days} days? {count} device identities currently qualify for permanent cleanup, including credentials and historical associations.': '将离线保留期缩短至 {days} 天？当前有 {count} 个设备身份符合永久清理条件，包括凭据和历史关联。'
+    });
+
+    function runtimeText(node, text, values = {}) {
+      node.dataset.i18n = text;
+      node.dataset.i18nValues = JSON.stringify(values);
+      node.textContent = t(text, values);
+    }
+
+    async function runtimeRequest(path, body, token) {
+      const options = {credentials: 'same-origin', cache: 'no-store'};
+      if (body) Object.assign(options, {method: 'POST', headers: {
+        'Content-Type': 'application/json', 'X-CrossDesk-CSRF': token}, body: JSON.stringify(body)});
+      const response = await fetch(path, options);
+      if (response.status === 401) { showLogin(''); throw new Error('unauthorized'); }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      return data;
+    }
+
+    async function loadRuntimeSettings() {
+      if (!runtimePanels.length) return;
+      const generation = ++runtimeGeneration;
+      try {
+        const groups = await runtimeRequest('/api/admin/settings');
+        if (generation !== runtimeGeneration) return;
+        for (const panel of runtimePanels) renderRuntimeGroup(panel, groups[panel.dataset.runtimeGroup]);
+      } catch (_) {
+        if (generation !== runtimeGeneration) return;
+        for (const panel of runtimePanels) {
+          panel.replaceChildren();
+          runtimeText(appendText(panel, 'p', '', 'error'), 'Cannot load or save settings. Retry or reload the page.');
+        }
+      }
+    }
+
+    // The settings API returns canonical STUN/TURN URIs, including explicit ports.
+    function splitIceUrl(url) {
+      const [, scheme, host, port, transport] = /^(stun|turn):(\[[^\]]+\]|[^:]+):(\d+)(?:\?transport=(udp|tcp))?$/.exec(url);
+      return {scheme, host, port, transport};
+    }
+
+    function showIceAddresses(parent, servers, emptyText) {
+      if (!servers.length) {
+        runtimeText(appendText(parent, 'p', '', 'ice-empty'), emptyText);
+        return;
+      }
+      const groups = appendText(parent, 'dl', '', 'ice-current-groups');
+      servers.forEach(({urls}, index) => {
+        const group = appendText(groups, 'div', '', 'ice-current-group');
+        runtimeText(appendText(group, 'dt', ''), 'Server group {n}', {n: index + 1});
+        for (const url of urls) {
+          const address = appendText(group, 'dd', '', 'ice-current-url');
+          const {scheme, transport} = splitIceUrl(url);
+          appendText(address, 'span', [scheme, transport].filter(Boolean).join(' · ').toUpperCase(), 'ice-protocol');
+          appendText(address, 'code', url).dir = 'ltr';
+        }
+      });
+    }
+
+    function createIceEditor(fields, entry, source) {
+      const section = appendText(fields, 'section', '', 'ice-addresses');
+      const heading = appendText(section, 'div', '', 'ice-heading');
+      runtimeText(appendText(heading, 'h3', ''), 'Current STUN / TURN addresses');
+      const edit = appendText(heading, 'button', '');
+      edit.type = 'button';
+      edit.setAttribute('aria-controls', 'ice-draft');
+      const addressHint = appendText(section, 'p', '', 'setting-hint');
+      addressHint.id = 'ice-address-hint';
+      runtimeText(addressHint, 'Clients use these servers to find a direct connection or relay traffic when a direct connection is unavailable.');
+      edit.setAttribute('aria-describedby', addressHint.id);
+      const sourceLine = appendText(section, 'p', '', 'ice-source');
+      runtimeText(appendText(sourceLine, 'span', ''), 'Configuration source');
+      sourceLine.append(' · ');
+      runtimeText(appendText(sourceLine, 'span', ''), source);
+      showIceAddresses(section, entry.value, 'No addresses configured.');
+      if (entry.source === 'override') {
+        const defaults = appendText(section, 'details', '', 'ice-defaults');
+        runtimeText(appendText(defaults, 'summary', ''), 'View startup addresses');
+        showIceAddresses(defaults, entry.default, 'No startup addresses.');
+      }
+
+      const draft = appendText(section, 'div', '', 'ice-draft');
+      draft.id = 'ice-draft';
+      runtimeText(appendText(draft, 'h3', ''), 'Address draft');
+      const groupHint = appendText(draft, 'p', '', 'section-description');
+      groupHint.id = 'ice-group-hint';
+      runtimeText(groupHint, 'TURN addresses in a group share a deployment secret.');
+      const guide = appendText(draft, 'details', '', 'ice-field-guide');
+      runtimeText(appendText(guide, 'summary', ''), 'Address field guide');
+      const definitions = appendText(guide, 'dl', '');
+      for (const [id, label, hint] of [
+        ['ice-scheme-hint', 'Protocol', 'STUN helps clients discover their public address. TURN relays traffic when clients cannot connect directly.'],
+        ['ice-host-hint', 'Host or IP address', 'Enter a hostname or IP that clients can reach, such as turn.example.com. Enter the port in the next field.'],
+        ['ice-port-hint', 'Port', 'Enter the port the service listens on. The default for STUN and TURN is 3478.'],
+        ['ice-transport-hint', 'Transport', 'Select the transports your TURN service supports. Selecting both publishes separate UDP and TCP addresses.']
+      ]) {
+        runtimeText(appendText(definitions, 'dt', ''), label);
+        const description = appendText(definitions, 'dd', '');
+        description.id = id;
+        runtimeText(description, hint);
+      }
+      const groups = appendText(draft, 'div', '', 'ice-draft-groups');
+      const readRowUrls = new WeakMap();
+      const empty = appendText(draft, 'p', '', 'ice-empty');
+      runtimeText(empty, 'Saving will clear the address list.');
+      const add = appendText(draft, 'button', '');
+      add.type = 'button';
+      add.setAttribute('aria-describedby', groupHint.id);
+      runtimeText(add, 'Add server group');
+
+      function numberGroups() {
+        Array.from(groups.children).forEach((group, index) => {
+          runtimeText(group.querySelector('h4'), 'Server group {n}', {n: index + 1});
+        });
+        empty.hidden = groups.childElementCount > 0;
+      }
+
+      function addGroup(urls = []) {
+        const group = document.getElementById('ice-group-template').content.firstElementChild.cloneNode(true);
+        groups.append(group);
+        translateElements(group);
+        const rows = group.querySelector('.ice-rows');
+        function removeGroup() {
+          const next = group.nextElementSibling || group.previousElementSibling;
+          group.remove();
+          numberGroups();
+          (next?.querySelector('.ice-host') || add).focus();
+        }
+        function addRow(endpoint) {
+          const row = document.getElementById('ice-row-template').content.firstElementChild.cloneNode(true);
+          rows.append(row);
+          for (const control of row.querySelectorAll('[aria-describedby]')) {
+            control.dataset.i18nTitle = document.getElementById(control.getAttribute('aria-describedby')).dataset.i18n;
+          }
+          translateElements(row);
+          const scheme = row.querySelector('.ice-scheme');
+          const host = row.querySelector('.ice-host');
+          const port = row.querySelector('.ice-port');
+          const options = row.querySelector('.ice-transport-options');
+          const transports = Array.from(options.querySelectorAll('input'));
+          if (endpoint) {
+            scheme.value = endpoint.scheme;
+            host.value = endpoint.host;
+            port.value = endpoint.port;
+            if (endpoint.scheme === 'turn') {
+              for (const input of transports) input.checked = endpoint.positions.has(input.value);
+            }
+          }
+          const syncTransport = () => {
+            const turn = scheme.value === 'turn';
+            options.hidden = !turn;
+            row.querySelector('.ice-no-transport').hidden = turn;
+            for (const input of transports) input.disabled = !turn;
+            const missing = turn && !transports.some(input => input.checked);
+            transports[0].setCustomValidity(missing ? t('Select UDP, TCP or both.') : '');
+          };
+          syncTransport();
+          scheme.addEventListener('change', syncTransport);
+          options.addEventListener('change', syncTransport);
+          transports[0].addEventListener('invalid', syncTransport);
+          readRowUrls.set(row, () => {
+            let address = host.value.trim();
+            if (address.includes(':') && !address.startsWith('[')) address = '[' + address + ']';
+            const base = scheme.value + ':' + address + ':' + port.valueAsNumber;
+            const selected = scheme.value === 'turn' ? transports.filter(input => input.checked).map(input => input.value) : [''];
+            return selected.map(transport => ({
+              url: transport ? base + '?transport=' + transport : base,
+              position: endpoint ? (endpoint.positions.get(transport) ?? endpoint.firstPosition + 0.5) : Number.MAX_SAFE_INTEGER
+            }));
+          });
+          row.querySelector('.ice-remove-url').addEventListener('click', () => {
+            if (rows.childElementCount === 1) { removeGroup(); return; }
+            const next = row.nextElementSibling || row.previousElementSibling;
+            row.remove();
+            next.querySelector('.ice-host').focus();
+          });
+          return host;
+        }
+        group.querySelector('.ice-add-url').addEventListener('click', () => addRow().focus());
+        group.querySelector('.ice-remove-group').addEventListener('click', removeGroup);
+        // A row can represent two nonadjacent URLs. Keep each original position for issuance.
+        const endpoints = new Map();
+        urls.forEach((url, index) => {
+          const {scheme, host, port, transport} = splitIceUrl(url);
+          const key = scheme + ':' + host + ':' + port;
+          if (!endpoints.has(key)) endpoints.set(key, {scheme, host, port, firstPosition: index, positions: new Map()});
+          endpoints.get(key).positions.set(transport || '', index);
+        });
+        if (endpoints.size) endpoints.forEach(endpoint => addRow(endpoint));
+        else addRow();
+        numberGroups();
+        return group;
+      }
+      add.addEventListener('click', () => addGroup().querySelector('.ice-host').focus());
+
+      function setEditing(editing) {
+        groups.replaceChildren();
+        draft.hidden = !editing;
+        edit.setAttribute('aria-expanded', String(editing));
+        runtimeText(edit, editing ? 'Cancel address edits' : (entry.value.length ? 'Edit addresses' : 'Add address'));
+        if (editing) {
+          if (entry.value.length) entry.value.forEach(({urls}) => addGroup(urls));
+          else addGroup();
+          groups.querySelector('.ice-host').focus();
+        }
+      }
+      edit.addEventListener('click', () => setEditing(draft.hidden));
+      setEditing(false);
+      return () => {
+        if (draft.hidden) return entry.value;
+        return Array.from(groups.children, group => ({
+          urls: Array.from(group.querySelectorAll('.ice-row')).flatMap(row => readRowUrls.get(row)())
+            .sort((a, b) => a.position - b.position).map(item => item.url)
+        }));
+      };
+    }
+
+    function renderRuntimeGroup(panel, group, message = '') {
+      panel.replaceChildren();
+      const key = panel.dataset.runtimeGroup;
+      const [title, hint, labels] = runtimeForms[key];
+      runtimeText(appendText(panel, 'h2', ''), title);
+      runtimeText(appendText(panel, 'p', '', 'section-description'), hint);
+      const form = document.createElement('form');
+      const fields = document.createElement('fieldset');
+      panel.append(form);
+      form.append(fields);
+      const sources = {override: 'Admin override', environment: 'Environment variable', builtin: 'Built-in default'};
+      const ice = group.fields.ice_servers;
+      const readIceServers = ice && createIceEditor(fields, ice, sources[ice.source]);
+      for (const [name, label] of Object.entries(labels)) {
+        const entry = group.fields[name];
+        const row = appendText(fields, 'label', '', 'runtime-field');
+        const caption = appendText(row, 'span', '');
+        caption.id = 'label-' + name;
+        runtimeText(caption, label);
+        const input = document.createElement('input');
+        Object.assign(input, {type: 'number', step: 1, min: entry.min, max: entry.max, required: true, value: entry.value});
+        input.name = name;
+        row.append(input);
+        const details = appendText(row, 'small', '');
+        details.id = 'info-' + name;
+        input.setAttribute('aria-labelledby', caption.id);
+        input.setAttribute('aria-describedby', details.id);
+        runtimeText(appendText(details, 'span', ''), 'Effective value');
+        details.append(' · ', input.value, ' · ');
+        runtimeText(appendText(details, 'span', ''), sources[entry.source]);
+        if (entry.source === 'override') {
+          details.append(' · ');
+          runtimeText(appendText(details, 'span', ''), 'Startup default');
+          details.append(' ', String(entry.default));
+        }
+        if (settingsFieldHints[name]) {
+          const hint = appendText(row, 'small', '', 'setting-hint');
+          hint.id = 'hint-' + name;
+          runtimeText(hint, settingsFieldHints[name]);
+          input.setAttribute('aria-describedby', hint.id + ' ' + details.id);
+        }
+      }
+      const actions = appendText(fields, 'div', '', currentPage === 'settings' ? 'settings-actions' : 'announcement-actions');
+      const save = appendText(actions, 'button', '', 'primary');
+      save.type = 'submit';
+      runtimeText(save, 'Save changes');
+      const reset = appendText(actions, 'button', '');
+      reset.type = 'button';
+      reset.disabled = !Object.values(group.fields).some(field => field.source === 'override');
+      runtimeText(reset, 'Use startup default');
+      const status = appendText(panel, 'p', '');
+      status.setAttribute('role', 'status');
+      runtimeText(status, message);
+
+      async function submit(restore) {
+        const values = {};
+        for (const [name, entry] of Object.entries(group.fields)) {
+          const input = form.elements.namedItem(name);
+          if (restore) {
+            if (entry.source === 'override') values[name] = null;
+          } else if (name === 'ice_servers') {
+            const servers = readIceServers();
+            if (JSON.stringify(servers) !== JSON.stringify(entry.value)) values[name] = servers;
+          } else if (input.valueAsNumber !== entry.value) values[name] = input.valueAsNumber;
+        }
+        if (!Object.keys(values).length) return;
+        const generation = runtimeGeneration;
+        const body = {group: key, expected: group.revision, values};
+        fields.disabled = true;
+        runtimeText(status, '');
+        try {
+          const {csrf_token} = await runtimeRequest('/api/admin/data-session');
+          if (generation !== runtimeGeneration) return;
+          if ('offline_days' in values) {
+            const days = values.offline_days ?? group.fields.offline_days.default;
+            if (days < group.fields.offline_days.value) {
+              const preview = await runtimeRequest('/api/admin/settings/retention-preview', {offline_days: days}, csrf_token);
+              if (generation !== runtimeGeneration || !window.confirm(t('Shorten offline retention to {days} days? {count} device identities currently qualify for permanent cleanup, including credentials and historical associations.', {days, count: preview.devices}))) return;
+              body.confirmed_offline_days = days;
+            }
+          }
+          const saved = await runtimeRequest('/api/admin/settings', body, csrf_token);
+          if (generation === runtimeGeneration) renderRuntimeGroup(panel, saved, 'Settings saved.');
+        } catch (error) {
+          if (generation !== runtimeGeneration) return;
+          const messages = {stale_settings: 'Concurrent edit detected. Reload to review the current values.',
+            invalid_settings: 'Check the permitted range of each value.', invalid_cooldown: 'Maximum cooldown must be at least the initial cooldown.',
+            invalid_ice: 'Check the ICE URLs, grouping and deployment TURN secrets.'};
+          runtimeText(status, messages[error.message] || 'Cannot load or save settings. Retry or reload the page.');
+        } finally {
+          fields.disabled = false;
+        }
+      }
+      form.addEventListener('submit', event => { event.preventDefault(); submit(false); });
+      reset.addEventListener('click', () => submit(true));
+    }
+
     translatePage();
     updateRefreshTime();
     applyDeviceCounts();

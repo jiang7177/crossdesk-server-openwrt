@@ -371,3 +371,36 @@ msgstr "重新啟動 coturn 失敗：%s"
 
 msgid "Use at least 16 characters"
 msgstr "至少需要 16 個字元"
+
+msgid "Admin session lifetime"
+msgstr "管理後台工作階段時長"
+
+msgid "Lifetime of newly issued admin sessions, in hours (1-168)."
+msgstr "新簽發管理會話的有效時長，單位小時（1-168）。"
+
+msgid "Admin dashboard port"
+msgstr "管理後台連接埠"
+
+msgid "Leave empty to serve the dashboard on the signaling port. A separate port starts an independent HTTPS listener that you have to open in the firewall yourself."
+msgstr "留空則管理後台與信令共用連接埠。填寫獨立連接埠會額外啟動 HTTPS 監聽，需自行在防火牆放行。"
+
+msgid "Admin bind address"
+msgstr "管理後台綁定位址"
+
+msgid "Only used together with a separate admin port. 127.0.0.1 keeps the listener reachable from the router itself only."
+msgstr "僅在設定獨立後台連接埠時生效。127.0.0.1 表示只能從路由器本機存取。"
+
+msgid "Source failures before cooldown"
+msgstr "觸發冷卻的來源失敗次數"
+
+msgid "Failed device password attempts from one source before a cooldown starts."
+msgstr "同一來源的裝置密碼失敗次數達到此值後開始冷卻。"
+
+msgid "Device pair failures before cooldown"
+msgstr "觸發冷卻的裝置對失敗次數"
+
+msgid "Initial cooldown (seconds)"
+msgstr "初始冷卻時間（秒）"
+
+msgid "Maximum cooldown (seconds)"
+msgstr "最大冷卻時間（秒）"

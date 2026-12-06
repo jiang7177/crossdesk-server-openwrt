@@ -5,8 +5,8 @@
 #
 # Usage:
 #   ./scripts/fetch-prebuilt.sh                 # latest pinned version below
-#   ./scripts/fetch-prebuilt.sh 1.1.44
-#   ./scripts/fetch-prebuilt.sh 1.1.44 arm64    # cross-fetch for another target
+#   ./scripts/fetch-prebuilt.sh 1.1.48
+#   ./scripts/fetch-prebuilt.sh 1.1.48 arm64    # cross-fetch for another target
 #
 # The downloaded file is verified to be a 64-bit ELF for the requested
 # architecture, but it is NOT verified against a checksum. Compare it with the
@@ -15,7 +15,7 @@
 set -eu
 
 REPO=kunkundi/crossdesk-server
-DEFAULT_VERSION=1.1.44
+DEFAULT_VERSION=1.1.48
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 DEST_DIR=$SCRIPT_DIR/../feeds/crossdesk/crossdesk-server/prebuilt

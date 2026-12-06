@@ -40,7 +40,7 @@ openwrt-crossdesk/
 
 ## 2. 兼容性（先读这一段）
 
-上游只发布 **Linux glibc** 的 amd64 / arm64 二进制，实际依赖（已用 `readelf` 核对 1.1.44）：
+上游只发布 **Linux glibc** 的 amd64 / arm64 二进制，实际依赖（已用 `readelf` 核对 1.1.48）：
 
 ```
 interpreter : /lib64/ld-linux-x86-64.so.2      (x86_64)
@@ -61,17 +61,17 @@ GLIBCXX     : <= 3.4.30
 
 ## 3. 准备预编译二进制
 
-仓库里已经放好 **v1.1.44 的 amd64 二进制**（`feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`），
+仓库里已经放好 **v1.1.48 的 amd64 二进制**（`feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`），
 x86_64 固件可以直接编译。换架构或换版本时按下述方法替换。
 
 把上游 Release 的对应文件放到 `feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`。
 
 ```sh
 # 自动按本机架构下载并校验 ELF 头
-./scripts/fetch-prebuilt.sh 1.1.44
+./scripts/fetch-prebuilt.sh 1.1.48
 
 # 交叉下载（例如在 x86 电脑上为 aarch64 固件准备）
-./scripts/fetch-prebuilt.sh 1.1.44 arm64
+./scripts/fetch-prebuilt.sh 1.1.48 arm64
 ```
 
 或者手动下载：
@@ -79,16 +79,16 @@ x86_64 固件可以直接编译。换架构或换版本时按下述方法替换�
 ```sh
 # x86_64
 curl -L -o feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server \
-  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.44/crossdesk_server-linux-amd64
+  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.48/crossdesk_server-linux-amd64
 
 # aarch64
 curl -L -o feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server \
-  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.44/crossdesk_server-linux-arm64
+  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.48/crossdesk_server-linux-arm64
 
 chmod 0755 feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server
 ```
 
-> 包里的 `PKG_VERSION` 是 1.1.44，可以自由改成别的版本；`scripts/fetch-prebuilt.sh` 的第一个参数就是版本号。
+> 包里的 `PKG_VERSION` 是 1.1.48，可以自由改成别的版本；`scripts/fetch-prebuilt.sh` 的第一个参数就是版本号。
 > 二进制没有内置版本号，LuCI 显示的版本来自打包时写入的 `/usr/libexec/crossdesk-server/version`。
 
 ---
@@ -128,8 +128,8 @@ cd openwrt && make menuconfig    # 同上选择
 ### 方式 C：只装 ipk
 
 ```sh
-opkg install crossdesk-server_1.1.44-1_x86_64.ipk
-opkg install luci-app-crossdesk-server_1.1.44-1_all.ipk
+opkg install crossdesk-server_1.1.48-1_x86_64.ipk
+opkg install luci-app-crossdesk-server_1.1.48-1_all.ipk
 ```
 
 如果 `libstdcpp` 缺失，先 `opkg update && opkg install libstdcpp libgcc`；
@@ -149,7 +149,7 @@ node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hans/cros
 node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hant/crossdesk-server.po \
   .build/crossdesk-server.zh-tw.lmo
 
-node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.44-1
+node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.48-1
 ```
 
 产物在 `dist/`，装法就是 `opkg install dist/*.ipk`。
@@ -205,6 +205,10 @@ uci commit crossdesk-server
 
 登录后通过 `/api/admin/*` 查看在线/日活、活动会话、设备数据、容量与限流、公告等。
 浏览器会提示自签名证书不受信任，导入根证书后即可正常打开。
+
+从 1.1.45 起可以把后台拆到**独立端口**：设置 `admin_port`（例如 `9100`）后，`/admin`
+不再占用信令端口，而是监听在 `admin_bind`（默认 `127.0.0.1`）。这样可以把后台只暴露给
+内网或路由器本机；改成 `0.0.0.0` 时需要自己放行该端口的防火墙。留空即保持原来的行为。
 
 ### 证书
 
@@ -419,6 +423,13 @@ OpenWrt 的 `/var` 在 tmpfs 上，重启即丢。初始化脚本在启动时做
 | `turn_credential_ttl` | 3600 | 临时凭据有效期（60–86400 秒） |
 | `ice_servers` | 空 | 自定义 ICE JSON 数组，覆盖默认列表 |
 | `admin_username` / `admin_password` | 空 | 管理后台账号，两者都为空则关闭后台 |
+| `admin_port` | 空 | 独立的管理后台 HTTPS 端口；空=与信令共用端口（1.1.45+ 新增） |
+| `admin_bind` | 127.0.0.1 | 独立后台端口的绑定地址，仅在设置了 `admin_port` 时生效 |
+| `admin_session_hours` | 8 | 新签发管理会话的有效期（1–168 小时） |
+| `risk_source_failures` | 20 | 同一来源的密码失败次数达到该值后开始冷却 |
+| `risk_pair_failures` | 5 | 同一设备对的失败次数阈值 |
+| `risk_initial_cooldown` | 60 | 初始冷却时长（秒） |
+| `risk_max_cooldown` | 14400 | 最大冷却时长（秒） |
 | `log_retention_days` | 185 | 日志保留 |
 | `offline_retention_days` | 180 | 离线设备保留 |
 | `retention_interval` | 3600 | 清理周期（秒） |

@@ -53,6 +53,8 @@ admin=false
 version=$(cat "$VERSION_FILE" 2>/dev/null)
 
 config_get turn_port main turn_port 3478
+config_get admin_port main admin_port ""
+[ -n "$admin_port" ] || admin_port="$port"
 
 coturn_installed=false
 if [ -x /usr/bin/turnserver ] && [ -x /etc/init.d/turnserver ]; then
@@ -82,6 +84,6 @@ if [ "$running" = true ]; then
 	esac
 fi
 
-printf '{"enabled":%s,"boot":%s,"running":%s,"pid":%s,"port":%s,"certs":%s,"admin":%s,"address":"%s","version":"%s","coturn":{"installed":%s,"running":%s,"port":%s,"listening":%s},"stats":%s}\n' \
-	"$enabled" "$boot" "$running" "${pid:-null}" "$port" "$certs" "$admin" "$external_ip" "$version" \
+printf '{"enabled":%s,"boot":%s,"running":%s,"pid":%s,"port":%s,"admin_port":%s,"certs":%s,"admin":%s,"address":"%s","version":"%s","coturn":{"installed":%s,"running":%s,"port":%s,"listening":%s},"stats":%s}\n' \
+	"$enabled" "$boot" "$running" "${pid:-null}" "$port" "$admin_port" "$certs" "$admin" "$external_ip" "$version" \
 	"$coturn_installed" "$coturn_running" "$turn_port" "$coturn_listening" "$stats"

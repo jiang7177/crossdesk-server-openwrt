@@ -262,7 +262,8 @@ apply_firewall() {
 start_service() {
 	local port external_ip internal_ip public_host
 	local turn_port turn_min turn_max auth_secret turn_ttl ice_servers
-	local admin_user admin_pass
+	local admin_user admin_pass admin_port admin_bind admin_session
+	local risk_source risk_pair risk_cd_min risk_cd_max
 	local log_days offline_days retention_interval
 	local max_conn max_hs auth_workers max_nofile
 
@@ -289,6 +290,13 @@ start_service() {
 	config_get ice_servers main ice_servers ""
 	config_get admin_user main admin_username ""
 	config_get admin_pass main admin_password ""
+	config_get admin_port main admin_port ""
+	config_get admin_bind main admin_bind "127.0.0.1"
+	config_get admin_session main admin_session_hours 8
+	config_get risk_source main risk_source_failures 20
+	config_get risk_pair main risk_pair_failures 5
+	config_get risk_cd_min main risk_initial_cooldown 60
+	config_get risk_cd_max main risk_max_cooldown 14400
 	config_get log_days main log_retention_days 185
 	config_get offline_days main offline_retention_days 180
 	config_get retention_interval main retention_interval 3600
@@ -318,6 +326,13 @@ start_service() {
 		CROSSDESK_ICE_SERVERS="$ice_servers" \
 		ADMIN_USERNAME="$admin_user" \
 		ADMIN_PASSWORD="$admin_pass" \
+		CROSSDESK_ADMIN_PORT="$admin_port" \
+		CROSSDESK_ADMIN_BIND="$admin_bind" \
+		CROSSDESK_ADMIN_SESSION_HOURS="$admin_session" \
+		CROSSDESK_RISK_SOURCE_FAILURES="$risk_source" \
+		CROSSDESK_RISK_PAIR_FAILURES="$risk_pair" \
+		CROSSDESK_RISK_INITIAL_COOLDOWN_SECONDS="$risk_cd_min" \
+		CROSSDESK_RISK_MAX_COOLDOWN_SECONDS="$risk_cd_max" \
 		CROSSDESK_LOG_RETENTION_DAYS="$log_days" \
 		CROSSDESK_OFFLINE_RETENTION_DAYS="$offline_days" \
 		CROSSDESK_RETENTION_INTERVAL_SECONDS="$retention_interval" \

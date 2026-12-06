@@ -371,3 +371,36 @@ msgstr "恢复"
 
 msgid "Use at least 16 characters"
 msgstr "至少需要 16 个字符"
+
+msgid "Admin session lifetime"
+msgstr "管理后台会话时长"
+
+msgid "Lifetime of newly issued admin sessions, in hours (1-168)."
+msgstr "新签发管理会话的有效时长，单位小时（1-168）。"
+
+msgid "Admin dashboard port"
+msgstr "管理后台端口"
+
+msgid "Leave empty to serve the dashboard on the signaling port. A separate port starts an independent HTTPS listener that you have to open in the firewall yourself."
+msgstr "留空则管理后台与信令共用端口。填写独立端口会额外启动一个 HTTPS 监听，需要自行在防火墙放行。"
+
+msgid "Admin bind address"
+msgstr "管理后台绑定地址"
+
+msgid "Only used together with a separate admin port. 127.0.0.1 keeps the listener reachable from the router itself only."
+msgstr "仅在设置了独立后台端口时生效。127.0.0.1 表示只能从路由器本机访问。"
+
+msgid "Source failures before cooldown"
+msgstr "触发冷却的来源失败次数"
+
+msgid "Failed device password attempts from one source before a cooldown starts."
+msgstr "同一来源的设备密码失败次数达到该值后开始冷却。"
+
+msgid "Device pair failures before cooldown"
+msgstr "触发冷却的设备对失败次数"
+
+msgid "Initial cooldown (seconds)"
+msgstr "初始冷却时间（秒）"
+
+msgid "Maximum cooldown (seconds)"
+msgstr "最大冷却时间（秒）"

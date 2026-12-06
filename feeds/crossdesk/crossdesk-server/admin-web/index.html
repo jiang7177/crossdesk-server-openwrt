@@ -7,28 +7,27 @@
     <title>CrossDesk Admin</title>
     <link rel="icon" type="image/png" href="/admin/assets/crossdesk-logo.png">
     <link rel="stylesheet" href="/admin/assets/admin.css?v={{SERVER_VERSION}}">
+    <link rel="stylesheet" href="/admin/assets/admin-theme.css?v={{SERVER_VERSION}}">
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="Skip to content">Skip to content</a>
     <header class="app-header">
       <div class="header-inner">
         <div class="brand">
-          <img class="brand-mark" src="/admin/assets/crossdesk-logo.png" alt="" width="38" height="38">
-          <div>
+          <img class="brand-mark" src="/admin/assets/crossdesk-logo.png" alt="" width="30" height="30">
+          <div class="brand-copy">
             <span class="brand-name">CrossDesk</span>
-            <span class="brand-caption" data-i18n="Administration">Administration</span>
+            <div class="brand-meta">
+              <span class="brand-caption" data-i18n="Server admin">Server admin</span>
+              <span id="server-version" class="server-version">{{SERVER_VERSION}}</span>
+            </div>
           </div>
-          <span id="server-version" class="server-version">{{SERVER_VERSION}}</span>
         </div>
-        <nav id="dashboard-nav" class="header-nav hidden" aria-label="Main navigation" data-i18n-aria-label="Main navigation">
-          <a href="/admin/overview" data-page-link="overview" data-i18n="Overview">Overview</a>
-          <a href="/admin/resources" data-page-link="resources" data-i18n="Server resources">Server resources</a>
-          <a href="/admin/data" data-page-link="data" data-i18n="Data management">Data management</a>
-          <a href="/admin/risk" data-page-link="risk" data-i18n="Risk controls">Risk controls</a>
-          <a href="/admin/announcements" data-page-link="announcements" data-i18n="Announcements">Announcements</a>
-          <a href="/admin/settings" data-page-link="settings" data-i18n="Settings">Settings</a>
-          <a href="/admin/about" data-page-link="about" data-i18n="About">About</a>
-        </nav>
+        <div class="header-context">
+          <span class="context-strong" data-i18n="Admin console">Admin console</span>
+          <span class="context-sep">/</span>
+          <span id="header-page">Overview</span>
+        </div>
         <div class="header-actions">
           <select id="language" aria-label="Language" data-i18n-aria-label="Language">
             <option value="zh">中文</option>
@@ -38,33 +37,88 @@
         </div>
       </div>
     </header>
+    <nav id="dashboard-nav" class="page-nav hidden" aria-label="Main navigation" data-i18n-aria-label="Main navigation">
+      <div class="nav-group" role="group" aria-labelledby="nav-monitoring">
+        <span id="nav-monitoring" class="nav-label" data-i18n="Monitoring">Monitoring</span>
+        <a href="/admin/overview" data-page-link="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 4 14L16 12h5"/></svg>
+          <span data-i18n="Overview">Overview</span>
+        </a>
+        <a href="/admin/resources" data-page-link="resources">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+          <span data-i18n="Server resources">Server resources</span>
+        </a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nav-management">
+        <span id="nav-management" class="nav-label" data-i18n="Management">Management</span>
+        <a href="/admin/data" data-page-link="data">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v14c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg>
+          <span data-i18n="Data management">Data management</span>
+        </a>
+        <a href="/admin/risk" data-page-link="risk">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 7.8 7 10 4-2.2 7-5.5 7-10V6l-7-3Z"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span data-i18n="Risk controls">Risk controls</span>
+        </a>
+        <a href="/admin/announcements" data-page-link="announcements">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 14-6v14L3 13v-2Z"/><path d="M7 13.5V18a2 2 0 0 0 2 2h1l1-6"/></svg>
+          <span data-i18n="Announcements">Announcements</span>
+        </a>
+      </div>
+      <div class="nav-group" role="group" aria-labelledby="nav-system">
+        <span id="nav-system" class="nav-label" data-i18n="System">System</span>
+        <a href="/admin/settings" data-page-link="settings">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h9M17 18h3"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+          <span data-i18n="Settings">Settings</span>
+        </a>
+        <a href="/admin/about" data-page-link="about">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span data-i18n="About">About</span>
+        </a>
+      </div>
+    </nav>
     <main id="main-content" tabindex="-1">
       <section id="auth-loading" class="auth-loading" role="status">
         <span class="loading-spinner" aria-hidden="true"></span>
         <span data-i18n="Loading console…">Loading console…</span>
       </section>
       <template id="login-template">
-        <form id="login-form" class="panel login-card">
-          <div>
-            <h1 id="login-title" data-i18n="Admin Login">Admin Login</h1>
-            <p class="section-description" data-i18n="Sign in with your server administrator account.">Sign in with your server administrator account.</p>
+        <div class="login-shell">
+          <aside class="login-brand">
+            <div class="login-lockup">
+              <img src="/admin/assets/crossdesk-logo.png" alt="" width="44" height="44">
+              <span>CrossDesk Server</span>
+            </div>
+            <div>
+              <div class="login-hero">
+                <h1 data-i18n="Server admin console">Server admin console</h1>
+              </div>
+            </div>
+            <div class="login-meta">{{SERVER_VERSION}}</div>
+          </aside>
+          <div class="login-main">
+            <form id="login-form" class="login-card">
+              <div>
+                <h1 id="login-title" data-i18n="Admin Login">Admin Login</h1>
+                <p class="section-description" data-i18n="Sign in with your server administrator account.">Sign in with your server administrator account.</p>
+              </div>
+              <label for="username" data-i18n="Username">Username</label>
+              <input id="username" autocomplete="username" placeholder="Username" data-i18n-placeholder="Username" required>
+              <label for="password" data-i18n="Password">Password</label>
+              <input id="password" autocomplete="current-password" placeholder="Password" data-i18n-placeholder="Password" type="password" required>
+              <div id="login-error" class="error" role="alert"></div>
+              <button id="login-submit" class="primary" type="submit" data-i18n="Login">Login</button>
+            </form>
           </div>
-          <label for="username" data-i18n="Username">Username</label>
-          <input id="username" autocomplete="username" placeholder="Username" data-i18n-placeholder="Username" required>
-          <label for="password" data-i18n="Password">Password</label>
-          <input id="password" autocomplete="current-password" placeholder="Password" data-i18n-placeholder="Password" type="password" required>
-          <div id="login-error" class="error" role="alert"></div>
-          <button id="login-submit" class="primary" type="submit" data-i18n="Login">Login</button>
-        </form>
+        </div>
       </template>
       <section id="login-view" class="login hidden" aria-labelledby="login-title"></section>
       <section id="dashboard-view" class="hidden">
         <section class="hidden" data-page="announcements" aria-labelledby="announcements-title">
-          <div class="page-heading">
+          <div class="page-heading heading-with-action">
             <h1 id="announcements-title" data-i18n="Announcements">Announcements</h1>
             <button id="announcement-new" type="button" data-i18n="New announcement">New announcement</button>
+            <p class="section-description" data-i18n="Published announcements reach all clients. Editing or republishing makes them unread again.">Published announcements reach all clients. Editing or republishing makes them unread again.</p>
           </div>
-          <p class="section-description" data-i18n="Published announcements reach all clients. Editing or republishing makes them unread again.">Published announcements reach all clients. Editing or republishing makes them unread again.</p>
           <div class="announcement-layout">
             <div class="panel announcement-list-panel">
               <div id="announcement-list"></div>
@@ -91,6 +145,7 @@
               <p id="announcement-error" class="error" role="alert"></p>
             </form>
           </div>
+          <section class="panel settings-panel runtime-panel" data-runtime-group="announcements"></section>
         </section>
         <div id="dashboard-error" class="error refresh-error" role="alert"></div>
         <section id="overview" class="hidden" data-page="overview" aria-labelledby="overview-title">
@@ -128,45 +183,43 @@
               </div>
             </details>
           </div>
-          <div class="metrics">
-            <article class="metric">
-              <h3 data-i18n="PC clients">PC clients</h3>
-              <dl class="metric-values">
-                <div class="metric-online"><dt data-i18n="Online now">Online now</dt><dd id="metric-devices">—</dd></div>
-                <div><dt data-i18n="Active today">Active today</dt><dd id="metric-pc-today">—</dd></div>
-                <div class="metric-yesterday"><dt data-i18n="Active yesterday">Active yesterday</dt><dd id="metric-pc-yesterday">—</dd></div>
-              </dl>
+          <div class="metrics metric-board">
+            <article class="metric metric-col">
+              <div class="metric-head"><span class="type-tag">PC</span><h3 data-i18n="PC clients">PC clients</h3></div>
+              <div class="metric-value"><strong id="metric-devices">—</strong><span data-i18n="Online now">Online now</span></div>
+              <div class="metric-compare">
+                <span><span data-i18n="Active today">Active today</span> <b id="metric-pc-today">—</b></span>
+                <span><span data-i18n="Active yesterday">Active yesterday</span> <b id="metric-pc-yesterday">—</b></span>
+              </div>
             </article>
-            <article class="metric">
-              <h3 data-i18n="Mobile clients">Mobile clients</h3>
-              <dl class="metric-values">
-                <div class="metric-online"><dt data-i18n="Online now">Online now</dt><dd id="metric-mobile">—</dd></div>
-                <div><dt data-i18n="Active today">Active today</dt><dd id="metric-mobile-today">—</dd></div>
-                <div class="metric-yesterday"><dt data-i18n="Active yesterday">Active yesterday</dt><dd id="metric-mobile-yesterday">—</dd></div>
-              </dl>
+            <article class="metric metric-col">
+              <div class="metric-head"><span class="type-tag">APP</span><h3 data-i18n="Mobile clients">Mobile clients</h3></div>
+              <div class="metric-value"><strong id="metric-mobile">—</strong><span data-i18n="Online now">Online now</span></div>
+              <div class="metric-compare">
+                <span><span data-i18n="Active today">Active today</span> <b id="metric-mobile-today">—</b></span>
+                <span><span data-i18n="Active yesterday">Active yesterday</span> <b id="metric-mobile-yesterday">—</b></span>
+              </div>
             </article>
-            <article class="metric">
-              <h3 data-i18n="Web clients">Web clients</h3>
-              <dl class="metric-values">
-                <div class="metric-online"><dt data-i18n="Online now">Online now</dt><dd id="metric-web">—</dd></div>
-                <div><dt data-i18n="Active today">Active today</dt><dd id="metric-web-today">—</dd></div>
-                <div class="metric-yesterday"><dt data-i18n="Active yesterday">Active yesterday</dt><dd id="metric-web-yesterday">—</dd></div>
-              </dl>
+            <article class="metric metric-col">
+              <div class="metric-head"><span class="type-tag">WEB</span><h3 data-i18n="Web clients">Web clients</h3></div>
+              <div class="metric-value"><strong id="metric-web">—</strong><span data-i18n="Online now">Online now</span></div>
+              <div class="metric-compare">
+                <span><span data-i18n="Active today">Active today</span> <b id="metric-web-today">—</b></span>
+                <span><span data-i18n="Active yesterday">Active yesterday</span> <b id="metric-web-yesterday">—</b></span>
+              </div>
             </article>
-            <article class="metric">
-              <h3 data-i18n="CLI clients">CLI clients</h3>
-              <dl class="metric-values">
-                <div class="metric-online"><dt data-i18n="Online now">Online now</dt><dd id="metric-cli">—</dd></div>
-                <div><dt data-i18n="Active today">Active today</dt><dd id="metric-cli-today">—</dd></div>
-                <div class="metric-yesterday"><dt data-i18n="Active yesterday">Active yesterday</dt><dd id="metric-cli-yesterday">—</dd></div>
-              </dl>
+            <article class="metric metric-col">
+              <div class="metric-head"><span class="type-tag">CLI</span><h3 data-i18n="CLI clients">CLI clients</h3></div>
+              <div class="metric-value"><strong id="metric-cli">—</strong><span data-i18n="Online now">Online now</span></div>
+              <div class="metric-compare">
+                <span><span data-i18n="Active today">Active today</span> <b id="metric-cli-today">—</b></span>
+                <span><span data-i18n="Active yesterday">Active yesterday</span> <b id="metric-cli-yesterday">—</b></span>
+              </div>
             </article>
-            <article class="metric metric-session">
-              <h3 data-i18n="Active sessions">Active sessions</h3>
-              <dl class="metric-values">
-                <div><dt data-i18n="Current connections">Current connections</dt><dd id="metric-sessions">—</dd></div>
-              </dl>
-              <span id="recovery-count" class="hidden" role="status"></span>
+            <article class="metric metric-col metric-session">
+              <div class="metric-head"><h3 data-i18n="Active sessions">Active sessions</h3></div>
+              <div class="metric-value"><strong id="metric-sessions">—</strong><span data-i18n="Current connections">Current connections</span></div>
+              <span id="recovery-count" class="hidden recovery-chip" role="status"></span>
             </article>
           </div>
           <p id="daily-coverage" class="daily-coverage hidden" role="status"></p>
@@ -246,7 +299,8 @@
                     <tr>
                       <th scope="col" data-i18n="Client">Client</th>
                       <th scope="col" data-i18n="State">State</th>
-                      <th scope="col" data-i18n="Current online">Current online</th>
+                      <th scope="col" data-i18n="Route">Route</th>
+                      <th scope="col" data-i18n="Uptime">Uptime</th>
                       <th scope="col" data-i18n="Last seen">Last seen</th>
                       <th scope="col" data-i18n="Detail">Detail</th>
                     </tr>
@@ -334,38 +388,46 @@
           </div>
           <div id="resource-error" class="error refresh-error" role="alert"></div>
           <div class="resource-grid">
-            <section class="panel resource-panel"><h2 data-i18n="CPU">CPU</h2>
+            <section class="panel resource-panel" aria-labelledby="resource-cpu-title">
+              <h2 id="resource-cpu-title" data-i18n="CPU">CPU</h2>
+              <div class="inst-main"><strong id="resource-host-cpu">—</strong><span class="inst-unit" data-i18n="Host CPU">Host CPU</span></div>
+              <div class="meter" aria-hidden="true"><span id="resource-meter-cpu"></span></div>
               <dl>
-                <div><dt data-i18n="Host CPU">Host CPU</dt><dd id="resource-host-cpu">—</dd></div>
                 <div><dt data-i18n="Server process (100% per core)">Server process (100% per core)</dt><dd id="resource-process-cpu">—</dd></div>
               </dl>
             </section>
-            <section class="panel resource-panel"><h2 data-i18n="Memory">Memory</h2>
+            <section class="panel resource-panel" aria-labelledby="resource-memory-title">
+              <h2 id="resource-memory-title" data-i18n="Memory">Memory</h2>
+              <div class="inst-main"><strong id="resource-memory">—</strong><span class="inst-unit" data-i18n="Host available / total">Host available / total</span></div>
+              <div class="meter" aria-hidden="true"><span id="resource-meter-memory"></span></div>
               <dl>
-                <div><dt data-i18n="Host available / total">Host available / total</dt><dd id="resource-memory">—</dd></div>
                 <div><dt data-i18n="Server process RSS">Server process RSS</dt><dd id="resource-rss">—</dd></div>
               </dl>
             </section>
-            <section class="panel resource-panel"><h2 data-i18n="Network">Network</h2>
+            <section class="panel resource-panel" aria-labelledby="resource-network-title">
+              <h2 id="resource-network-title" data-i18n="Network">Network</h2>
+              <div class="inst-main"><strong id="resource-rx">—</strong><span class="inst-unit" data-i18n="Receive">Receive</span></div>
+              <div class="meter meter-empty" aria-hidden="true"><span></span></div>
               <dl>
-                <div><dt data-i18n="Receive">Receive</dt><dd id="resource-rx">—</dd></div>
                 <div><dt data-i18n="Transmit">Transmit</dt><dd id="resource-tx">—</dd></div>
               </dl>
               <small id="resource-interface"></small>
             </section>
-            <section class="panel resource-panel"><h2 data-i18n="Signaling capacity">Signaling capacity</h2>
+            <section class="panel resource-panel" aria-labelledby="resource-capacity-title">
+              <h2 id="resource-capacity-title" data-i18n="Signaling capacity">Signaling capacity</h2>
+              <div class="inst-main"><strong id="resource-connections">—</strong><span class="inst-unit" data-i18n="Connections / limit">Connections / limit</span></div>
+              <div class="meter" aria-hidden="true"><span id="resource-meter-connections"></span></div>
               <dl>
-                <div><dt data-i18n="Connections / limit">Connections / limit</dt><dd id="resource-connections">—</dd></div>
                 <div><dt data-i18n="Open descriptors / limit">Open descriptors / limit</dt><dd id="resource-fds">—</dd></div>
               </dl>
             </section>
           </div>
         </section>
         <section id="risk-page" class="hidden" data-page="risk" aria-labelledby="risk-title">
-          <div class="page-heading">
-            <div><h1 id="risk-title" data-i18n="Risk controls">Risk controls</h1>
-              <p class="section-description" data-i18n="Restrict password attempts by source. Signature logins and existing sessions stay available.">Restrict password attempts by source. Signature logins and existing sessions stay available.</p></div>
+          <div class="page-heading heading-with-action">
+            <h1 id="risk-title" data-i18n="Risk controls">Risk controls</h1>
             <button id="risk-refresh" type="button" data-i18n="Refresh">Refresh</button>
+            <p class="section-description" data-i18n="Restrict password attempts by source. Signature logins and existing sessions stay available.">Restrict password attempts by source. Signature logins and existing sessions stay available.</p>
           </div>
           <div class="risk-summary" aria-live="polite">
             <div class="panel"><span data-i18n="Matching records">Matching records</span><strong id="risk-total">—</strong></div>
@@ -392,6 +454,7 @@
             <div class="table-wrap"><table class="risk-table"><thead><tr><th data-i18n="Target">Target</th><th data-i18n="Status">Status</th><th data-i18n="Failures / threshold">Failures / threshold</th><th data-i18n="Remaining wait">Remaining wait</th><th data-i18n="Reason">Reason</th><th data-i18n="Action">Action</th></tr></thead><tbody id="risk-rows"></tbody></table></div>
             <div class="risk-pager"><span id="risk-page-info" class="muted"></span><div><button id="risk-prev" type="button" data-i18n="Previous">Previous</button><button id="risk-next" type="button" data-i18n="Next">Next</button></div></div>
           </section>
+          <section class="panel settings-panel runtime-panel" data-runtime-group="risk"></section>
         </section>
         <section id="data-page" class="hidden" data-page="data" aria-labelledby="data-title">
           <div class="page-heading">
@@ -417,7 +480,7 @@
                 </label>
                 <button id="data-query" type="submit" class="primary" data-i18n="Query data">Query data</button>
               </form>
-              <p class="muted" data-i18n="Use an opaque case reference, not a name, email, password or verification evidence. For C- identities, enter the original device ID.">Use an opaque case reference, not a name, email, password or verification evidence. For C- identities, enter the original device ID.</p>
+              <p class="muted" data-i18n="Use an opaque case reference, not a name, email, password or verification evidence. For controllers, enter the original device ID.">Use an opaque case reference, not a name, email, password or verification evidence. For controllers, enter the original device ID.</p>
               <div id="data-error" class="error" role="alert"></div>
               <div id="data-status" role="status"></div>
               <div id="data-result" class="hidden">
@@ -467,59 +530,108 @@
               </div>
             </div>
           </section>
+          <section class="panel settings-panel runtime-panel" data-runtime-group="retention"></section>
         </section>
         <section class="settings-page hidden" data-page="settings" aria-labelledby="settings-title">
           <div class="page-heading">
-            <h1 id="settings-title" data-i18n="Settings">Settings</h1>
+            <div>
+              <h1 id="settings-title" data-i18n="Settings">Settings</h1>
+              <p class="section-description" data-i18n="Adjust connection admission, authentication queue and ICE configuration.">Adjust connection admission, authentication queue and ICE configuration.</p>
+            </div>
           </div>
-          <section class="panel settings-panel" aria-labelledby="refresh-preferences-title">
-            <h2 id="refresh-preferences-title" data-i18n="Refresh preferences">Refresh preferences</h2>
-            <p class="section-description" data-i18n="Refresh preferences apply to Overview and Server resources in this browser.">Refresh preferences apply to Overview and Server resources in this browser.</p>
-            <label class="refresh-setting">
-              <span data-i18n="Auto-refresh">Auto-refresh</span>
-              <input type="checkbox" id="settings-auto-refresh">
-            </label>
-            <label class="refresh-setting">
-              <span data-i18n="Refresh interval">Refresh interval</span>
-              <select id="settings-refresh-interval" disabled>
-                <option value="5" data-i18n="{seconds}s" data-i18n-values='{"seconds":5}'>5s</option>
-                <option value="10" data-i18n="{seconds}s" data-i18n-values='{"seconds":10}'>10s</option>
-                <option value="15" data-i18n="{seconds}s" data-i18n-values='{"seconds":15}'>15s</option>
-                <option value="30" data-i18n="{seconds}s" data-i18n-values='{"seconds":30}'>30s</option>
-                <option value="60" data-i18n="{seconds}s" data-i18n-values='{"seconds":60}'>60s</option>
-              </select>
-            </label>
-            <p id="settings-status" role="status"></p>
-          </section>
-          <section id="capacity-settings" class="panel settings-panel" aria-labelledby="capacity-title" hidden>
-            <h2 id="capacity-title" data-i18n="Change connection limit">Change connection limit</h2>
-            <p class="section-description" data-i18n="Changes take effect immediately on this signaling server.">Changes take effect immediately on this signaling server.</p>
-            <dl class="settings-values">
-              <div><dt data-i18n="Effective connection limit">Effective connection limit</dt><dd id="capacity-effective">—</dd></div>
-              <div><dt data-i18n="Configuration source">Configuration source</dt><dd id="capacity-source">—</dd></div>
-            </dl>
-            <p id="capacity-current"></p>
-            <p id="capacity-fd-limit" class="section-description hidden" data-i18n="The process file descriptor budget limits the effective value.">The process file descriptor budget limits the effective value.</p>
-            <form id="capacity-form">
-              <label class="capacity-field" for="capacity-input">
-                <span data-i18n="New connection limit">New connection limit</span>
-                <input id="capacity-input" type="number" min="1" step="1" required>
+          <div class="settings-tabs" role="tablist" aria-labelledby="settings-title">
+            <button id="tab-access" type="button" role="tab" aria-selected="true" aria-controls="settings-access" data-i18n="Access &amp; auth">Access &amp; auth</button>
+            <button id="tab-ice" type="button" role="tab" aria-selected="false" aria-controls="settings-ice" tabindex="-1">ICE / TURN</button>
+            <button id="tab-preferences" type="button" role="tab" aria-selected="false" aria-controls="settings-preferences" tabindex="-1" data-i18n="Admin preferences">Admin preferences</button>
+          </div>
+          <div id="settings-access" class="settings-group" role="tabpanel" aria-labelledby="tab-access">
+            <section id="capacity-settings" class="panel settings-panel" aria-labelledby="capacity-title" hidden>
+              <h2 id="capacity-title" data-i18n="Change connection limit">Change connection limit</h2>
+              <p id="capacity-hint" class="section-description" data-i18n="This limit takes effect immediately. Existing signaling connections stay open, and new connections are admitted while the total is below the limit.">This limit takes effect immediately. Existing signaling connections stay open, and new connections are admitted while the total is below the limit.</p>
+              <div class="capacity-layout">
+                <dl class="capacity-values">
+                  <div><dt data-i18n="Effective connection limit">Effective connection limit</dt><dd id="capacity-effective">—</dd><dd id="capacity-source">—</dd></div>
+                  <div><dt data-i18n="Startup default">Startup default</dt><dd id="capacity-startup">—</dd></div>
+                  <div><dt data-i18n="Maximum allowed">Maximum allowed</dt><dd id="capacity-ceiling">—</dd></div>
+                </dl>
+                <form id="capacity-form">
+                  <label class="capacity-field" for="capacity-input">
+                    <span data-i18n="New connection limit">New connection limit</span>
+                    <input id="capacity-input" type="number" min="1" step="1" aria-describedby="capacity-hint" required>
+                  </label>
+                  <div class="settings-actions">
+                    <button type="submit" class="primary" data-i18n="Apply limit">Apply limit</button>
+                    <button type="button" id="capacity-default" data-i18n="Use startup default">Use startup default</button>
+                  </div>
+                </form>
+              </div>
+              <p id="capacity-fd-limit" class="section-description hidden"></p>
+              <p id="capacity-status" role="status"></p>
+            </section>
+            <section class="panel settings-panel runtime-panel" data-runtime-group="admission"></section>
+            <section class="panel settings-panel runtime-panel" data-runtime-group="authentication"></section>
+          </div>
+          <div id="settings-ice" class="settings-group" role="tabpanel" aria-labelledby="tab-ice" hidden>
+            <section class="panel settings-panel runtime-panel" data-runtime-group="ice"></section>
+            <template id="ice-group-template">
+              <section class="ice-draft-group">
+                <div class="ice-heading">
+                  <h4></h4>
+                  <button type="button" class="ice-remove-group" data-i18n="Remove group">Remove group</button>
+                </div>
+                <div class="ice-rows"></div>
+                <button type="button" class="ice-add-url" data-i18n="Add address">Add address</button>
+              </section>
+            </template>
+            <template id="ice-row-template">
+              <div class="ice-row">
+                <label>
+                  <span data-i18n="Protocol">Protocol</span>
+                  <select class="ice-scheme" aria-describedby="ice-scheme-hint"><option value="stun">STUN</option><option value="turn">TURN</option></select>
+                </label>
+                <label class="ice-host-field">
+                  <span data-i18n="Host or IP address">Host or IP address</span>
+                  <input class="ice-host" type="text" aria-describedby="ice-host-hint" required
+                         pattern="\s*([A-Za-z0-9._\-]+|\[[A-Za-z0-9:.%_\-]*:[A-Za-z0-9:.%_\-]+\]|[0-9A-Fa-f.]*:[0-9A-Fa-f.]*:[0-9A-Fa-f:.]*(%[A-Za-z0-9._\-]+)?)\s*"
+                         autocomplete="off" spellcheck="false" dir="ltr">
+                </label>
+                <label><span data-i18n="Port">Port</span><input class="ice-port" type="number" min="1" max="65535" step="1" value="3478" aria-describedby="ice-port-hint" required></label>
+                <div class="ice-transports" role="group" aria-label="Transport" data-i18n-aria-label="Transport" aria-describedby="ice-transport-hint">
+                  <span data-i18n="Transport">Transport</span>
+                  <div class="ice-transport-options">
+                    <label><input type="checkbox" value="udp" aria-describedby="ice-transport-hint" checked> UDP</label>
+                    <label><input type="checkbox" value="tcp" aria-describedby="ice-transport-hint"> TCP</label>
+                  </div>
+                  <span class="ice-no-transport">—</span>
+                </div>
+                <button type="button" class="ice-remove-url" data-i18n="Remove address">Remove address</button>
+              </div>
+            </template>
+          </div>
+          <div id="settings-preferences" class="settings-group" role="tabpanel" aria-labelledby="tab-preferences" hidden>
+            <section class="panel settings-panel" aria-labelledby="refresh-preferences-title">
+              <h2 id="refresh-preferences-title" data-i18n="Refresh preferences">Refresh preferences</h2>
+              <p class="section-description" data-i18n="Refresh preferences apply to Overview and Server resources in this browser.">Refresh preferences apply to Overview and Server resources in this browser.</p>
+              <label class="refresh-setting">
+                <span id="auto-refresh-label" data-i18n="Auto-refresh">Auto-refresh</span>
+                <input type="checkbox" id="settings-auto-refresh" aria-labelledby="auto-refresh-label" aria-describedby="auto-refresh-hint">
+                <small class="setting-hint" id="auto-refresh-hint" data-i18n="Update monitoring data while the page is visible. When this is off, use the Refresh button.">Update monitoring data while the page is visible. When this is off, use the Refresh button.</small>
               </label>
-              <button type="submit" class="primary" data-i18n="Apply limit">Apply limit</button>
-              <button type="button" id="capacity-default" data-i18n="Use startup default">Use startup default</button>
-            </form>
-            <p id="capacity-status" role="status"></p>
-          </section>
-          <section id="admission-settings" class="panel settings-panel" aria-labelledby="admission-title" hidden>
-            <h2 id="admission-title" data-i18n="Advanced admission limits (read-only)">Advanced admission limits (read-only)</h2>
-            <dl class="settings-values">
-              <div><dt data-i18n="Concurrent handshakes">Concurrent handshakes</dt><dd data-admission-limit="max_handshakes">—</dd></div>
-              <div><dt data-i18n="Concurrent handshakes per source IP">Concurrent handshakes per source IP</dt><dd data-admission-limit="source_handshake_concurrency">—</dd></div>
-              <div><dt data-i18n="Handshakes per minute per source IP">Handshakes per minute per source IP</dt><dd data-admission-limit="source_handshakes_per_minute">—</dd></div>
-              <div><dt data-i18n="Authentication queue capacity (including active jobs)">Authentication queue capacity (including active jobs)</dt><dd data-admission-limit="auth_queue_capacity">—</dd></div>
-            </dl>
-            <p class="section-description" data-i18n="Per-IP handshake limits apply after at least 20 failures and a failure rate above 80% in the one-minute window.">Per-IP handshake limits apply after at least 20 failures and a failure rate above 80% in the one-minute window.</p>
-          </section>
+              <label class="refresh-setting">
+                <span id="refresh-interval-label" data-i18n="Refresh interval">Refresh interval</span>
+                <select id="settings-refresh-interval" aria-labelledby="refresh-interval-label" aria-describedby="refresh-interval-hint" disabled>
+                  <option value="5" data-i18n="{seconds}s" data-i18n-values='{"seconds":5}'>5s</option>
+                  <option value="10" data-i18n="{seconds}s" data-i18n-values='{"seconds":10}'>10s</option>
+                  <option value="15" data-i18n="{seconds}s" data-i18n-values='{"seconds":15}'>15s</option>
+                  <option value="30" data-i18n="{seconds}s" data-i18n-values='{"seconds":30}'>30s</option>
+                  <option value="60" data-i18n="{seconds}s" data-i18n-values='{"seconds":60}'>60s</option>
+                </select>
+                <small class="setting-hint" id="refresh-interval-hint" data-i18n="Choose how often to fetch new data when auto-refresh is on. Shorter intervals send more requests.">Choose how often to fetch new data when auto-refresh is on. Shorter intervals send more requests.</small>
+              </label>
+              <p id="settings-status" role="status"></p>
+            </section>
+            <section class="panel settings-panel runtime-panel" data-runtime-group="session"></section>
+          </div>
         </section>
         <section id="about-page" class="hidden" data-page="about" aria-labelledby="about-title">
           <div class="page-heading">
@@ -527,8 +639,10 @@
           </div>
           <div class="about-grid">
             <section class="panel about-card" aria-labelledby="about-product-title">
-              <span class="eyebrow" data-i18n="SERVER CONSOLE">SERVER CONSOLE</span>
-              <h2 id="about-product-title">CrossDesk Server</h2>
+              <div class="about-identity">
+                <img class="about-mark" src="/admin/assets/crossdesk-logo.png" alt="">
+                <h2 id="about-product-title">CrossDesk Server</h2>
+              </div>
               <p class="about-description" data-i18n="Device registration, client presence and remote session services for CrossDesk.">Device registration, client presence and remote session services for CrossDesk.</p>
               <dl class="about-details">
                 <div>
@@ -540,6 +654,17 @@
                   <dd><a href="https://github.com/kunkundi/crossdesk-server/blob/HEAD/LICENSE" target="_blank" rel="noopener noreferrer">LGPL-3.0 <span aria-hidden="true">↗</span></a></dd>
                 </div>
               </dl>
+              <section class="server-update" aria-labelledby="update-title">
+                <h3 id="update-title" data-i18n="Server update">Server update</h3>
+                <p id="update-status" role="status" aria-live="polite"></p>
+                <form id="update-form" hidden>
+                  <label for="update-password" data-i18n="Admin password">Admin password</label>
+                  <input type="password" id="update-password" required autocomplete="current-password">
+                  <button type="submit" class="primary" data-i18n="Install update">Install update</button>
+                </form>
+                <button type="button" id="update-check" data-i18n="Check for updates" hidden>Check for updates</button>
+                <a id="update-guide" href="https://github.com/kunkundi/crossdesk-server/blob/HEAD/docs/UPDATES.md" target="_blank" rel="noopener noreferrer" data-i18n="Update setup">Update setup</a>
+              </section>
             </section>
             <section class="panel about-card" aria-labelledby="about-links-title">
               <h2 id="about-links-title" data-i18n="Project resources">Project resources</h2>

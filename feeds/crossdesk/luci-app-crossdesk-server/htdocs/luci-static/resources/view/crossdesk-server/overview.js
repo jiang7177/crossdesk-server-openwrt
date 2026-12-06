@@ -375,6 +375,24 @@ return view.extend({
 		o.password = true;
 		o.optional = true;
 		o.description = _('Stored in /etc/config/crossdesk-server. Changing it takes effect after a restart.');
+
+		o = s.option(form.Value, 'admin_session_hours', _('Admin session lifetime'));
+		o.datatype = 'range(1,168)';
+		o.default = '8';
+		o.rmempty = false;
+		o.description = _('Lifetime of newly issued admin sessions, in hours (1-168).');
+
+		o = s.option(form.Value, 'admin_port', _('Admin dashboard port'));
+		o.datatype = 'port';
+		o.optional = true;
+		o.placeholder = '9100';
+		o.description = _('Leave empty to serve the dashboard on the signaling port. A separate port starts an independent HTTPS listener that you have to open in the firewall yourself.');
+
+		o = s.option(form.Value, 'admin_bind', _('Admin bind address'));
+		o.datatype = 'ip4addr';
+		o.optional = true;
+		o.placeholder = '127.0.0.1';
+		o.description = _('Only used together with a separate admin port. 127.0.0.1 keeps the listener reachable from the router itself only.');
 	},
 
 	renderCert: function(map) {
@@ -704,6 +722,27 @@ return view.extend({
 		o.default = '0';
 		o.rmempty = false;
 		o.description = _('Create WAN ACCEPT rules for the signaling port, the TURN port and the relay range. Disable when the ports are exposed differently.');
+
+		o = s.option(form.Value, 'risk_source_failures', _('Source failures before cooldown'));
+		o.datatype = 'uinteger';
+		o.default = '20';
+		o.rmempty = false;
+		o.description = _('Failed device password attempts from one source before a cooldown starts.');
+
+		o = s.option(form.Value, 'risk_pair_failures', _('Device pair failures before cooldown'));
+		o.datatype = 'uinteger';
+		o.default = '5';
+		o.rmempty = false;
+
+		o = s.option(form.Value, 'risk_initial_cooldown', _('Initial cooldown (seconds)'));
+		o.datatype = 'uinteger';
+		o.default = '60';
+		o.rmempty = false;
+
+		o = s.option(form.Value, 'risk_max_cooldown', _('Maximum cooldown (seconds)'));
+		o.datatype = 'uinteger';
+		o.default = '14400';
+		o.rmempty = false;
 	},
 
 	refresh: function() {
@@ -742,9 +781,9 @@ return view.extend({
 		this.certEl.style.color = status.certs ? '#2e7d32' : '#c62828';
 
 		var address = status.address || window.location.hostname,
-		    port = status.port || '9099';
+		    adminPort = status.admin_port || status.port || '9099';
 
-		this.dashboardLink.href = 'https://%s:%s/admin'.format(address, port);
+		this.dashboardLink.href = 'https://%s:%s/admin'.format(address, adminPort);
 
 		var stats = status.stats || {};
 

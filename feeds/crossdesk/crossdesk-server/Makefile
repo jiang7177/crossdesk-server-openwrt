@@ -107,6 +107,7 @@ define Package/crossdesk-server/install
 	$(INSTALL_DIR) $(1)/usr/share/crossdesk/admin
 	$(INSTALL_DATA) ./admin-web/index.html $(1)/usr/share/crossdesk/admin/index.html
 	$(INSTALL_DATA) ./admin-web/admin.css $(1)/usr/share/crossdesk/admin/admin.css
+	$(INSTALL_DATA) ./admin-web/admin-theme.css $(1)/usr/share/crossdesk/admin/admin-theme.css
 	$(INSTALL_DATA) ./admin-web/admin.js $(1)/usr/share/crossdesk/admin/admin.js
 	$(INSTALL_DATA) ./admin-web/crossdesk-logo.png $(1)/usr/share/crossdesk/admin/crossdesk-logo.png
 endef

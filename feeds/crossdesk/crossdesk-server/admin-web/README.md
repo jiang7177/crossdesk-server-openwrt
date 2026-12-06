@@ -9,9 +9,10 @@ These four files are copied verbatim from
 
 | File | Size | Purpose |
 | --- | --- | --- |
-| `index.html` | 41184 | dashboard shell + login form |
-| `admin.css` | 42971 | styles |
-| `admin.js` | 102255 | dashboard logic, talks to `/api/admin/*` |
+| `index.html` | 51336 | dashboard shell + login form |
+| `admin.css` | 48377 | styles |
+| `admin-theme.css` | 37951 | dashboard theme, referenced by index.html |
+| `admin.js` | 142933 | dashboard logic, talks to `/api/admin/*` |
 | `crossdesk-logo.png` | 7725 | logo |
 
 They are installed to `/usr/share/crossdesk/admin/` and announced to the server

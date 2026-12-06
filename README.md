@@ -128,8 +128,8 @@ cd openwrt && make menuconfig    # 同上选择
 ### 方式 C：只装 ipk
 
 ```sh
-opkg install crossdesk-server_1.1.48-1_x86_64.ipk
-opkg install luci-app-crossdesk-server_1.1.48-1_all.ipk
+opkg install crossdesk-server_1.1.48-2_x86_64.ipk
+opkg install luci-app-crossdesk-server_1.1.48-2_all.ipk
 ```
 
 如果 `libstdcpp` 缺失，先 `opkg update && opkg install libstdcpp libgcc`；
@@ -149,7 +149,7 @@ node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hans/cros
 node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hant/crossdesk-server.po \
   .build/crossdesk-server.zh-tw.lmo
 
-node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.48-1
+node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.48-2
 ```
 
 产物在 `dist/`，装法就是 `opkg install dist/*.ipk`。

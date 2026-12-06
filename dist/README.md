@@ -4,15 +4,15 @@
 
 | 文件 | 大小 | 说明 |
 | --- | --- | --- |
-| `crossdesk-server_1.1.48-1_aarch64_cortex-a53.ipk` | 6.1 MB | 服务端：上游 v1.1.48 二进制 + 捆绑的 glibc 运行时 + 服务脚本 + 管理后台前端 |
-| `luci-app-crossdesk-server_1.1.48-1_all.ipk` | 15 KB | LuCI 页面、菜单、ACL、中文/繁体翻译 |
+| `crossdesk-server_1.1.48-2_aarch64_cortex-a53.ipk` | 6.1 MB | 服务端：上游 v1.1.48 二进制 + 捆绑的 glibc 运行时 + 服务脚本 + 管理后台前端 |
+| `luci-app-crossdesk-server_1.1.48-2_all.ipk` | 15 KB | LuCI 页面、菜单、ACL、中文/繁体翻译 |
 | `crossdesk-musl-aarch64-bundle.tgz` | 5.9 MB | 上面的 ipk 用到的运行时原包，手动部署时用 |
 
 ## 安装
 
 ```sh
-opkg install crossdesk-server_1.1.48-1_aarch64_cortex-a53.ipk
-opkg install luci-app-crossdesk-server_1.1.48-1_all.ipk
+opkg install crossdesk-server_1.1.48-2_aarch64_cortex-a53.ipk
+opkg install luci-app-crossdesk-server_1.1.48-2_all.ipk
 ```
 
 ipk 是 **gzip(tar)** 封装（OpenWrt 23.05+ 的 opkg 要求），不是老的 ar 封装。

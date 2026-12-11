@@ -40,7 +40,7 @@ openwrt-crossdesk/
 
 ## 2. 兼容性（先读这一段）
 
-上游只发布 **Linux glibc** 的 amd64 / arm64 二进制，实际依赖（已用 `readelf` 核对 1.1.48）：
+上游只发布 **Linux glibc** 的 amd64 / arm64 二进制，实际依赖（已用 `readelf` 核对 1.1.52）：
 
 ```
 interpreter : /lib64/ld-linux-x86-64.so.2      (x86_64)
@@ -61,17 +61,17 @@ GLIBCXX     : <= 3.4.30
 
 ## 3. 准备预编译二进制
 
-仓库里已经放好 **v1.1.48 的 amd64 二进制**（`feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`），
+仓库里已经放好 **v1.1.52 的 amd64 二进制**（`feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`），
 x86_64 固件可以直接编译。换架构或换版本时按下述方法替换。
 
 把上游 Release 的对应文件放到 `feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server`。
 
 ```sh
 # 自动按本机架构下载并校验 ELF 头
-./scripts/fetch-prebuilt.sh 1.1.48
+./scripts/fetch-prebuilt.sh 1.1.52
 
 # 交叉下载（例如在 x86 电脑上为 aarch64 固件准备）
-./scripts/fetch-prebuilt.sh 1.1.48 arm64
+./scripts/fetch-prebuilt.sh 1.1.52 arm64
 ```
 
 或者手动下载：
@@ -79,16 +79,16 @@ x86_64 固件可以直接编译。换架构或换版本时按下述方法替换�
 ```sh
 # x86_64
 curl -L -o feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server \
-  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.48/crossdesk_server-linux-amd64
+  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.52/crossdesk_server-linux-amd64
 
 # aarch64
 curl -L -o feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server \
-  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.48/crossdesk_server-linux-arm64
+  https://github.com/kunkundi/crossdesk-server/releases/download/v1.1.52/crossdesk_server-linux-arm64
 
 chmod 0755 feeds/crossdesk/crossdesk-server/prebuilt/crossdesk_server
 ```
 
-> 包里的 `PKG_VERSION` 是 1.1.48，可以自由改成别的版本；`scripts/fetch-prebuilt.sh` 的第一个参数就是版本号。
+> 包里的 `PKG_VERSION` 是 1.1.52，可以自由改成别的版本；`scripts/fetch-prebuilt.sh` 的第一个参数就是版本号。
 > 二进制没有内置版本号，LuCI 显示的版本来自打包时写入的 `/usr/libexec/crossdesk-server/version`。
 
 ---
@@ -128,8 +128,8 @@ cd openwrt && make menuconfig    # 同上选择
 ### 方式 C：只装 ipk
 
 ```sh
-opkg install crossdesk-server_1.1.48-2_x86_64.ipk
-opkg install luci-app-crossdesk-server_1.1.48-2_all.ipk
+opkg install crossdesk-server_1.1.52-1_x86_64.ipk
+opkg install luci-app-crossdesk-server_1.1.52-1_all.ipk
 ```
 
 如果 `libstdcpp` 缺失，先 `opkg update && opkg install libstdcpp libgcc`；
@@ -149,7 +149,7 @@ node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hans/cros
 node scripts/po2lmo.js feeds/crossdesk/luci-app-crossdesk-server/po/zh_Hant/crossdesk-server.po \
   .build/crossdesk-server.zh-tw.lmo
 
-node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.48-2
+node scripts/build-musl-ipks.js --arch aarch64_cortex-a53 --version 1.1.52-1
 ```
 
 产物在 `dist/`，装法就是 `opkg install dist/*.ipk`。
